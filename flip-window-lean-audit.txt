@@ -1,0 +1,8 @@
+Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+SHA256 f7e975fb61589afbb85ef830deed6ebf26d8ef61f2649fd12fcfb49e028e28b2
+'ChenLin.FlipWindow.second_coefficient_eq_phase_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChenLin.FlipWindow.windowWeight_even_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChenLin.FlipWindow.windowWeight_odd_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChenLin.FlipWindow.windowWeight_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChenLin.FlipWindow.positive_window_strict_perturbation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Exit code 0

@@ -1,0 +1,368 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=26mm,top=24mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\TAS}{\mathrm{TAS}}
+\setlength{\emergencystretch}{1.5em}
+\pagestyle{empty}
+\title{\bfseries The exact direction-flip threshold\\for tournament anti-Sidorenko paths}
+\author{Research manuscript for independent verification}
+\date{3 December 2026}
+\begin{document}
+\maketitle\thispagestyle{empty}
+\begin{abstract}
+Let \(f(n)\) be the largest integer \(m\in[0,n]\) such that every orientation of the
+\(n\)-edge path with fewer than \(m\) changes of direction is tournament
+anti-Sidorenko. We obtain \(f(n)=(1-4/\pi^2)n/2+O(1)\), which determines
+the lower limit asked for in Chen and Lin's Problem~6.2.
+The lower bound compares every consistently directed block with a geometric
+rate depending only on the degree variance of the host. Two short block
+lengths determine the limiting constant. The remaining finite-dimensional
+inequalities have accompanying rational certificates. For the upper bound
+we construct finite cyclic hosts and compute a second-order perturbation.
+\end{abstract}
+
+\section{The statement and its quantifiers}
+A flip is an internal source or sink of the oriented path. Call an oriented
+path \(D\) with \(n\) edges TAS if \(t(D,T)\le 2^{-n}\) for every finite
+tournament \(T\), where \(t\) counts homomorphisms divided by
+\(|V(T)|^{n+1}\). Chen and Lin prove a sufficient bound \(n\ge1665r+1454\)
+in terms of the number \(r\) of flips and ask for the exact lower limit of
+\(f(n)/n\) \cite{chenlin}. A separate argument gives the existence of this
+limit \cite{trure}. We determine its value directly.
+
+\begin{theorem}\label{thm}
+Put \(a=4/\pi^2,\ \theta=(1-a)/2,\ P=1/\theta,\ c=1/(1+a)\).
+Every orientation with \(n\ge Pr+1\) is TAS. For each \(\eta>0\) and all
+sufficiently large \(n\),
+\[
+ \lfloor\theta(n-1)\rfloor+1\ \le f(n)\ \le
+ \lfloor\theta n+b+\eta\rfloor+1,\qquad
+ b=\frac{-1+5a-a^2+a^3}{2(1-a^2)}.
+\]
+Consequently \(\lim f(n)/n=\theta\). For every \(n\ge2\), at most two
+adjacent integers remain possible, with the explicit error below.
+\end{theorem}
+
+We use a finite probability space and a nonnegative kernel \(K=J+A\),
+where \(J\) is the constant kernel 1, \(A^*=-A\), and \(|A(x,y)|\le1\).
+The two directions act as \(K\) and \(K^*\), and the normalized density is
+their word evaluated between two unit constants. Given a tournament, put
+\(K=2\) on an arc, zero on its reversal, and 1 on the diagonal. The resulting
+word density dominates the normalized loopless count. Conversely, any
+strict violation on a finite weighted kernel yields a strict violation on
+a finite tournament. Independently sample vertex types and then arcs with
+probabilities \(K/2\); the chance of a repeated sampled vertex among the
+\(n+1\) path positions tends to zero as the tournament grows.
+
+\section{A perturbation attaining the upper bound}
+On \(N\) equiweighted types, \(N\) odd, set \(C_{ij}=1\) when
+\(1\le j-i\bmod N\le (N-1)/2\) and impose skew symmetry. The first real
+Fourier plane is a rotation block of frequency
+\[
+s_N=\frac2N\sum_{j=1}^{(N-1)/2}\sin(2\pi j/N)
+=N^{-1}\cot(\pi/(2N))\longrightarrow 2/\pi .
+\]
+Take a real unit vector \(h\) in that plane. For \(0<u<1\),
+\(A_{ij}=uC_{ij}+\epsilon(h_i-h_j)\) is admissible for sufficiently small
+\(|\epsilon|\). Its degree function is \(\epsilon h\), and its compression
+to the centered subspace is \(uC\). Write \(y=u^2s_N^2\).
+For edge signs \(\sigma_1,\ldots,\sigma_n\) let
+\(\tau_j=\sigma_1\cdots\sigma_j,\ \tau_0=1\). The coefficient of
+\(\epsilon^2\) in the density is
+\begin{equation}\label{upper}
+ Q_n(y)=\sum_{k=1}^{\lfloor n/2\rfloor}(-1)^k y^{k-1}
+               \sum_{i=0}^{n-2k}\tau_i\tau_{i+2k}.
+\end{equation}
+Indeed one leaves and re-enters the constant subspace exactly once. There
+is one minus sign from the returning off-diagonal block and \(k-1\) from
+pairs of intervening rotations. Odd numbers of rotations contribute zero.
+The linear term vanishes.
+
+Choose \(\tau_j\tau_{j+2}=-1\) precisely for \(j=0,2,\ldots,2r-2\).
+This determines a word with exactly \(r\) flips. In the even subsequence
+of \(\tau\), the first \(r\) adjacent products are negative and the rest
+positive. In the odd subsequence all are positive. As long as \(k\) fits
+inside each of these three pieces, the number of negative \(k\)-windows is
+\(r-(k-1)/2\) for odd \(k\), and \(k/2\) for even \(k\).
+The inner sum in \eqref{upper} is therefore \(n-2r-k\) for odd \(k\) and
+\(n-3k+1\) for even \(k\). If \(r=\theta n+O(1)\), summing the geometric
+series gives, uniformly for \(0<y\le a\),
+\[
+ Q_n(y)=\frac{2r}{1-y^2}-\frac n{1+y}
+       +\frac{1+y^2-5y-y^3}{(1-y^2)^2}+O(n a^{\kappa n})
+\]
+for an absolute \(\kappa>0\). All three pieces have linear length and every
+remaining exact window sum is bounded by \(n\). For
+\(r=\lfloor\theta n+b+\eta\rfloor+1\), the expression at \(y=a\) is
+positive for all large \(n\). First choose \(N,u\) to retain strict positivity,
+then choose \(\epsilon\ne0\) sufficiently small. This gives a finite
+tournament violating TAS for that word, hence \(f(n)\le r\).
+
+For an explicit bound, use \(e_n=0\) at \(2\le n<100\) and
+\(e_n=(15h+17)2^{-h},\ h=\lfloor n/6\rfloor\), at \(n\ge100\).
+Take \(r=\lfloor\theta n+b+e_n\rfloor+1\).
+At \(n\ge100\), \(0.29<\theta<0.30,\ 0.5<b<0.6,\ e_n<0.01\) imply that
+each of the three pieces has at least \(h\) adjacent products.
+The error in extending the ideal window counts past \(k=h\) is at most
+\(\sum_{k>h}(2n+3k+1)2^{1-k}\le(15h+17)2^{1-h}=2e_n\).
+The infinite-series value at \(y=a\) is
+\(2(r-\theta n-b)/(1-a^2)>2e_n\). At \(2\le n<100\), direct rational
+evaluation of \eqref{upper} at \(y=0.40528\) supplies a positive coefficient
+exceeding \(0.01\) in every case, with at most \(r\) flips. The supplementary
+verifier provides all these words. Thus the upper bound with \(e_n\)
+holds for every \(n\ge2\), and \(b+\theta+e_n<1\) bounds its distance
+from the integer lower bound.
+
+\section{A block estimate for the lower bound}
+Let \(P_0=I-J,\ B=P_0AP_0,\ d=A\one,\ q=\norm{d}_2^2\). Three independently
+sampled positions have at most one source, giving \(3(1+q)/4\le1\).
+If \(q=0\), every path word fixes the constant. Otherwise put
+\[
+ S=\begin{cases}
+ 1-cq+q^2/5,&q\le23/100,\\[1mm]
+ 87/100,&q\ge23/100 .
+ \end{cases}
+\]
+At the shared endpoint either choice works. The estimates proved below are
+\begin{equation}\label{blocks}
+ \norm{K^t}_{2\to2}\le S^{t-P},\qquad
+ \norm{K^t\one}_2=\norm{(K^*)^t\one}_2\le S^{t-(P+1)/2},\quad t\ge1 .
+\end{equation}
+Every word with \(r\ge1\) splits at its flips into \(r+1\) homogeneous blocks.
+Use the second bound on its two end blocks and the first bound internally.
+The result is at most \(S^{n-Pr-1}\). For \(r=0\) the directed-path theorem
+of Sah, Sawhney and Zhao gives the claim \cite{ssz}. This proves the lower
+bound in Theorem~\ref{thm}, including the strict-flip convention.
+
+In the constant/centered decomposition,
+\[
+ K=\begin{pmatrix}1&-d^*\\ d&B\end{pmatrix},\qquad
+ \norm B^2\le\beta=\min(a,1/2-q).
+\]
+Here \(\norm A\le2/\pi\) is the skew-kernel bound recalled in
+\cite[Theorem 2.7]{chenlin}. Also
+\(2q+\norm B_{\HS}^2=\norm A_{\HS}^2\le1\), and the nonzero singular
+values of a real skew-symmetric matrix occur in pairs. Let \(\nu\) be the
+probability spectral law of \(-B^2\) at \(d/\sqrt q\), supported on
+\([0,\beta]\). Write \(m_i=\int y^i\,d\nu,\ \alpha_t=\ip{\one}{K^t\one}\).
+The directed-path theorem and finite blow-up give \(0\le\alpha_t\le1\).
+
+\subsection{The first two lengths}
+Assume \(q\le Q=23/100\). For \(t=1\), the constant, squared off-diagonal,
+and centered bounds for \(K^*K\) are \(1+q,(1+a)q,a+q\), respectively.
+With \(A_1=2/(1-a)\), the Schur determinant is nonnegative because
+\((A_1-1)[1-a+(A_1-1)q]\ge1+a\).
+For \(t=1,2\) define \(e=2(P-t)\), \(A_t=ec\), and
+\(B_t=e(e+1)(c-Q/5)^2/2-e/5\). Taylor's inequality gives
+\(S^{-e}\ge1+A_tq+B_tq^2\), with \(B_1>0\).
+
+For \(t=2\), the constant block of \((K^2)^*K^2\) equals
+\(1-(1-m_1)q+q^2\). The off-diagonal vector equals
+\(-d+(1-q)Bd+B^2d+B^3d\), whose squared norm divided by \(q\) is the
+\(\nu\)-mean of \((1+y)^2+y(1-q-y)^2\). Its derivative in \(y\) is positive
+on \(0\le y\le a,\ q\le Q\). The centered block has norm at most
+\((a+q)^2+q(1+a)\). Set
+\(x=A_2+1-a,\ b'=B_2-1,\ u'=1-a^2,\ v=A_2-1-3a\).
+The remaining determinant inequality is
+\[
+ (x+b'q)(u'+vq+b'q^2)\ge (1+a)^2+a(1-q-a)^2.
+\]
+The constant terms agree. The three remaining coefficients of the difference
+are \(xv+b'u'+2a(1-a),\ b'(x+v)-a,\ (b')^2\); all are positive, as is
+\(b'\), by the rational enclosure \(0.40528<a<0.40529\).
+
+\section{Geometric control of the directed means}
+The recurrence for \(v_t=P_0K^t\one\) is
+\(v_{t+1}=\alpha_td+Bv_t,\ \alpha_{t+1}=\alpha_t-\ip d{v_t}\).
+For \(q\le1/4\), put \(g=(1+\sqrt{1-4q})/2\).
+Inductively \(g\le\alpha_j/\alpha_{j-1}\le1\). Indeed
+\(\alpha_j-\alpha_{j+1}=q\sum_{h\ge0}(-1)^h m_h\alpha_{j-1-2h}\),
+with negative subscripts omitted. Successive absolute values have ratio
+at most \(\beta/g^2\le1\). Thus the difference is between zero and
+\(q\alpha_{j-1}\), which implies the assertion since \(1-q/g=g\).
+This argument also works for any formal probability law on \([0,\beta]\).
+
+The generating series \(D_\nu(z)=\sum_{j\ge0}\alpha_jz^j\) satisfies
+\[
+  D_\nu^{-1}=1-z+qz^2\int(1+yz^2)^{-1}\,d\nu(y).
+\]
+All statements about this series here are coefficientwise. For the atom
+at \(\beta\), \(D_\beta=(1+\beta z^2)/T\), where
+\(T=1-z+(\beta+q)z^2-\beta z^3\). Subtracting the reciprocal formulas gives
+\[
+ D_\beta-D_\nu=qz^4\int(\beta-y)
+ \frac{D_\beta}{1+\beta z^2}\frac{D_\nu}{1+yz^2}\,d\nu(y).
+\]
+The factors have nonnegative coefficients by the same alternating-series
+test. Consequently \(\alpha_j\le R^{j-1}\) for \(j\ge1\) whenever
+\(R=1-c_0q,\ 0<c_0\le1\), and
+\begin{equation}\label{cubic}
+ 1-c_0-c_0\beta+c_0q(2c_0-1-c_0^2q)\ge0 .
+\end{equation}
+In fact subtract \(D_\beta\) from \(1+z/(1-Rz)\). The result is
+\(qz^2 T^{-1}[(1-c_0)+c_0qz-c_0\beta z^2]/(1-Rz)\).
+The numerator's first two resulting coefficients are nonnegative and all
+subsequent ones have the sign in \eqref{cubic}. One may always use
+\(c_0=c\). Locally better values follow from \eqref{cubic}.
+
+For \(q\ge23/100\) we use \(r_0=0.798\) in place of \(R\).
+Up to \(1/4\), \eqref{cubic} is equivalently
+\(r_0^3-r_0^2+(\beta+q)r_0-\beta\ge0\) when \(r_0\ge1-q\).
+Its left side increases with slope 1 and is positive at \(23/100\).
+For \(1/4\le q\le1/3\) the following finite calculation gives the stronger
+bound \(0.7937^{j-1}\). Put \(\mu=m_1\), and \(D_\mu=D_{\delta_\mu}\).
+Taylor expansion of the integrand, with its exact remainder, gives
+\[
+ D_\mu-D_\nu=qz^6\frac{D_\mu}{(1+\mu z^2)^2}D_\nu
+              \int\frac{(y-\mu)^2}{1+yz^2}\,d\nu(y).
+\]
+Bound \(\int(y-\mu)^2y^h\,d\nu\) between zero and
+\(\mu(\beta-\mu)\beta^h\). The verifier encloses successive coefficients
+using this identity. If the first \(N-1\) means satisfy the geometric
+bound and \(2\alpha_{N-1}\le r_0^N\), positivity and \(K\le2\) give
+\(\alpha_j\le2\alpha_{N-1}\alpha_{j-N}\) for \(j\ge N\); the case \(j=N\)
+also follows since \(r_0^N\le r_0^{N-1}\).
+The rational check uses 38 parameter boxes with \(N\le43\).
+
+\section{Controlling every long block}
+For \(q\le Q\) take \(\rho=\min(0.637,\sqrt{1/2-q})\), choose
+\(R=1-c_0q\le S\) by \eqref{cubic}, and set
+\[
+ H^2=(1+\rho^2/g^2)/g^2,\qquad
+ H_L^2=\min\left(H^2,\ \max_{0\le y\le\rho^2}
+   \frac{(1+y/g^2)(1-y+y^2/g^2)^2}{g^2}\right).
+\]
+The multiplier of \(v_t\) on a \(B\)-eigenvector at \(i\omega\) is
+\(\sum_{i<t}\alpha_{t-1-i}(i\omega)^i\).
+The real and imaginary parts are alternating with decreasing absolute
+values, so \(\norm{v_t}\le H\alpha_t\sqrt q\). For \(t\ge4\), each part
+has a second term of magnitude at least \(y=\omega^2\) times the first,
+and a possible third term at most \(y/g^2\) times the second. This gives
+\(\norm{v_t}\le H_L\alpha_t\sqrt q\). The dual block has the same norm.
+When \(\rho^2>g^2\) in the displayed numerical overestimate, the
+alternation argument still uses the true support \(\beta\le g^2\).
+
+For a centered input \(h\),
+\[
+ P_0 K^t h=B^t h+\sum_{j=1}^{t-1} B^{t-1-j}d\,\ip{\one}{K^j h}.
+\]
+With \(D_\infty=qH/(R-\rho)\) and \(t\ge k\ge4\), the constant and
+centered coordinates of \(K^t/R^{t-1}\) are bounded by the corresponding
+nonnegative matrix
+\[
+ M=\begin{pmatrix}1&H_L\sqrt q\\H_L\sqrt q&D\end{pmatrix},\quad
+ D=\max\{D_\infty+(\rho/R)^{k-1}(\rho-D_\infty)_+,\ qH_L^2\}.
+\]
+The sum above is a geometric progression and \(R>\rho\). Enlarging the
+last entry to \(qH_L^2\) also makes \(M\) positive semidefinite.
+Put \(P'=84/25<P\). A Schur test bounds
+\(\norm M\le L=S^{k-P'}/R^{k-1}\), hence \(\norm{K^t}\le S^{t-P}\).
+For \(q\le1/100\) it suffices to bound
+\(\norm M\le R^{-(P'-1)}\), using \(R=1-cq\).
+For the endpoints use \(\norm{M e_1}^2\le\norm M\), since the first
+diagonal entry is 1. This yields the second inequality of \eqref{blocks}
+for these same lengths. Some smaller endpoint lengths are covered by
+\(\norm{K^t\one}^2\le R^{2t-2}(1+qH_L^2)\).
+
+Here are the scalar tests for the cutoff. On \(q\in[l,h]\) take
+\(w=0.712-l/5,\ u_0=w+w^2h/[2(1-wh)]\). For
+\(e=(k-1)(c_0+c_0^2 l/2)-(k-P')u_0\), logarithmic series give
+\(\log L\ge qe\). For \(e>0\), use \(L_0=1+q(e+e^2l/2)\) and verify
+\(L_0>D,\ (L_0-1)(L_0-D)\ge qH_L^2\).
+The near-zero variant uses \(e=(P'-1)0.711\).
+For \(q\ge Q\) the row and column sums of \(K^t\) are bounded by
+\(2r_0^{t-2}\). The numerical inequality \(2r_0^6\le0.87^{8-P'}\)
+covers \(t\ge8\); the endpoint estimate
+\(\norm{K^t\one}^2\le2r_0^{2t-3}\) covers \(t\ge5\).
+
+\section{The finite certificate}
+We give the inequalities used by the executable certificate so that the
+scope of the computation is explicit. A signed partial word has profile
+\(1-q\ell+p(B)d\). Appending sign \(s=\pm1\) updates the fields by
+\[
+ \ell'=\ell+s\sum_{i\ge0}(-1)^i p_{2i}m_i,\qquad
+ p'(z)=s(1-q\ell+zp(z)).
+\]
+The first \(t\) positive steps give polynomial \(p_t\). After another \(t\)
+negative steps, the fields \((\ell_G,p_G)\) describe \(G\one\) for
+\(G=(K^t)^*K^t\). Write \(V(p)=\int|p(i\sqrt y)|^2d\nu\).
+The constant block and squared off-diagonal norm are \(1-q\ell_G\) and
+\(qV(p_G)\). The centered block is bounded by
+\(D_0=\norm{P_0 K^t P_0}^2+qV(p_t)\). For \(U=S^{2(t-P')}\) test
+\[
+ U\ge D_0,\quad (U-1)/q+\ell_G\ge0,\quad
+ ((U-1)/q+\ell_G)(U-D_0)\ge V(p_G).
+\]
+For endpoints only the constant inequality is required, with
+\(U=S^{2t-1-P'}\).
+
+For the centered block use the identity
+\[
+ P_0K^t P_0=B^t-C,\qquad
+ C=\sum_{i+j\le t-2}\alpha_{t-2-i-j}B^i d\,d^*B^j .
+\]
+The triangle inequality gives a first bound. More tightly, the
+Hilbert--Schmidt inner product of the unscaled terms indexed by
+\((i,j),(k,l)\) is zero if \(i-k\) or \(j-l\) is odd; otherwise it is
+\[
+ q^2(-1)^{(i-k+j-l)/2}m_{(i+k)/2}m_{(j+l)/2}.
+\]
+Also \(\ip{B^t}{B^i d\,d^*B^j}_{\HS}\) is zero for odd \(t+i+j\);
+for even parity it is \(q(-1)^{t+(t+i+j)/2}m_{(t+i+j)/2}\).
+Use these identities in \(\rho^t+\norm C_{\HS}\) and in
+\(\norm{B^t-C}_{\HS}^2\), with
+\(\norm{B^t}_{\HS}^2\le (1-2q)\rho^{2t-2}\).
+
+The finite tests run over \(q\) and \(\mu/\beta'\in[0,1]\), where one may use
+\(\beta'=\min(0.637^2,1/2-q)\). Higher moment ratios lie between \(\mu\)
+and \(\beta'\), and increase by log-convexity. Where needed, the range of
+\(m_2/m_1\) is subdivided; zero first moment is covered by continuity.
+Products and powers are enclosed by outward rational rounding. The
+quotient \((U-1)/q\) is bounded using the monotonicity of the secant
+slopes of \((1-c_0q)^e\) for each fixed exponent, with the exact derivative
+at zero and the appropriate upper or lower linear bound on \(S\).
+
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Degree-variance range & Gram checks & Endpoint checks & Long blocks start at\\
+\midrule
+\([0,0.01]\) & 32 & 32 & 4\\
+\([0.01,0.23]\) & 7326 & 600 & 4 to 10\\
+\([0.23,1/3]\) & 722 & 100 & 8\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each row covers every admissible spectral measure and every host size.
+The checks use the same word direction throughout each comparison. Together
+with the geometric tail they establish \eqref{blocks} for every positive
+integer length. Finally \(b+\theta<0.86\), giving the last claim in
+Theorem~\ref{thm}.
+
+\paragraph{Reproducibility.}
+The companion package contains a standard-library Python verifier for the
+scalar inequalities and the three parameter ranges, as well as an independent
+exact check of \eqref{upper} on all 8190 sign words through length 12. The
+upper-bound proof applies to arbitrary lengths. The certificates are
+computer-assisted rational inequalities; the present manuscript is a local
+research draft dated above.
+
+\begin{thebibliography}{9}
+\bibitem{chenlin} H. Chen and Y. Lin, \emph{Oriented Paths with Few Direction
+Flips Are Tournament Anti-Sidorenko}, arXiv:2609.14655v1 (2026),
+\href{https://arxiv.org/html/2609.14655v1#S6}{Section 6}.
+\bibitem{ssz} A. Sah, M. Sawhney and Y. Zhao, \emph{Paths of given length in
+tournaments}, \href{https://arxiv.org/abs/2012.00262}{arXiv:2012.00262}.
+\bibitem{trure} Trureturing, \emph{The strict direction-flip threshold has a
+limit}, \href{https://www.trureturing.org/research/chen-lin-2026-question-6-1-flip-threshold-limit/}{research record for Chen--Lin Question 6.1}.
+\end{thebibliography}
+\end{document}
