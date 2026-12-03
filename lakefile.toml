@@ -195,27 +195,3 @@ name = "GramFinite"
 
 [[lean_lib]]
 name = "FlipThreshold"
-
-[[lean_lib]]
-name = "GramDataLow9Part0"
-
-[[lean_lib]]
-name = "GramDataLow9Part1"
-
-[[lean_lib]]
-name = "GramDataLow9Part2"
-
-[[lean_lib]]
-name = "GramDataLow9Part3"
-
-[[lean_lib]]
-name = "GramDataLow9Part4"
-
-[[lean_lib]]
-name = "GramDataLow9Part5"
-
-[[lean_lib]]
-name = "GramDataLow9Part6"
-
-[[lean_lib]]
-name = "GramDataLow9Part7"

@@ -24,6 +24,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 -- Project module FiniteHostRealization
 section
 
+/-! Finite path densities for probabilities in [0,1]. Every position on the path
+is sampled with replacement. A direction of true uses the displayed kernel. -/
 
 namespace ChenLin.FiniteHost
 
@@ -63,6 +65,7 @@ theorem rooted_bounds {W : V → V → ℝ} (hW : ∀ i j, W i j ∈ Set.Icc 0 1
           mul_le_one₀ (step_bounds hW b i j).2 (ih j).1 (ih j).2
         _ = _ := by simp
 
+/-- Each added path edge costs at most the sup-norm error of the arc probabilities. -/
 theorem rooted_lipschitz {W U : V → V → ℝ} (hW : ∀ i j, W i j ∈ Set.Icc 0 1)
     (hU : ∀ i j, U i j ∈ Set.Icc 0 1) {ε : ℝ} (he : ∀ i j, |W i j - U i j| ≤ ε)
     (w : List Bool) (i : V) : |rooted W w i - rooted U w i| ≤ w.length * ε := by
@@ -103,6 +106,8 @@ theorem density_lipschitz {W U : V → V → ℝ} (hW : ∀ i j, W i j ∈ Set.I
     _ ≤ ∑ _j : V, (w.length * ε) := Finset.sum_le_sum fun j _ => rooted_lipschitz hW hU he w j
     _ = _ := by simp; ring
 
+/-- Every vertex of a type has the same sum into every type, in both directions.
+The block matrix of arc frequencies therefore counts the same paths exactly. -/
 theorem rooted_equitable {F : Type*} [Fintype F] [Nonempty F]
     (A : (V × F) → (V × F) → ℝ) (W : V → V → ℝ)
     (h : ∀ b i a j, (∑ d : F, step A b (i,a) (j,d)) = Fintype.card F * step W b i j)
@@ -142,6 +147,8 @@ private theorem weight_cons (W : V → V → ℝ) (b : Bool) (w : List Bool)
   rw [Fin.prod_univ_succ f]
   simp [f, tape]
 
+/-- Counting over the actual unrestricted path-vertex maps gives the same
+rooted profile as the transfer recursion. -/
 theorem rooted_count (W : V → V → ℝ) (w : List Bool) (i : V) :
     rooted W w i * (Fintype.card V : ℝ)^w.length =
       ∑ p : Fin w.length → V, weight W w (Fin.cons i p) := by
@@ -170,6 +177,8 @@ def ArcPreserving (R : V → V → Prop) (w : List Bool) (p : Fin (w.length+1) �
 def indicator (R : V → V → Prop) [DecidableRel R] : V → V → ℝ :=
   fun i j => if R i j then 1 else 0
 
+/-- Comparison to the count used in the definition of tournament anti-Sidorenko.
+Repeated images are allowed. -/
 theorem density_indicator_eq_homDensity (R : V → V → Prop) [DecidableRel R] (w : List Bool) :
     density (indicator R) w =
       (Nat.card {p : Fin (w.length+1) → V // ArcPreserving R w p} : ℝ) /
@@ -362,6 +371,8 @@ theorem rounding_error {W : V → V → ℝ} (hW : ∀ i j, W i j ∈ Set.Icc 0 
   · simp only [if_neg (not_lt.mpr h.le), if_pos h]
     constructor <;> field_simp <;> nlinarith
 
+/-- Densities of every oriented path are approximated by an ordinary finite
+tournament with an explicit error bound. The host is the same for all words. -/
 theorem realized_error {W : V → V → ℝ} (hW : ∀ i j, W i j ∈ Set.Icc 0 1)
     (hcomp : ∀ i j, W i j + W j i = 1) (m : ℕ) (w : List Bool) :
     |density (cyclicKernel m (cutoff W m)) w - density W w| ≤ w.length / (2*m+1 : ℕ) := by
@@ -369,6 +380,8 @@ theorem realized_error {W : V → V → ℝ} (hW : ∀ i j, W i j ∈ Set.Icc 0 
   simpa [div_eq_mul_inv] using
     density_lipschitz (quotient_bounds m (cutoff W m)) hW (rounding_error hW hcomp m) w
 
+/-- The hypothesis uses arbitrary real arc probabilities. The conclusion
+counts genuine homomorphisms to an explicitly specified loopless tournament. -/
 theorem strict_finite_witness {W : V → V → ℝ} (hW : ∀ i j, W i j ∈ Set.Icc 0 1)
     (hcomp : ∀ i j, W i j + W j i = 1) (w : List Bool) {target : ℝ}
     (hgap : target < density W w) :
@@ -413,6 +426,11 @@ end
 -- Project module FlipWindowCoefficient
 section
 
+/-! The second coefficient of a finite Chen–Lin flip word.
+
+The chronological order is from the right end to the left end. All contiguous
+intervals are counted in the ordinary order of the list.
+-/
 
 namespace ChenLin.FlipWindow
 
@@ -421,12 +439,16 @@ noncomputable section
 open scoped BigOperators Topology
 open Polynomial
 
+/-- The exact constant and two first-Fourier coordinates, as polynomials
+in the perturbation parameter X. -/
 def polynomialRun (ω : ℝ) : List ℝ → ℝ[X] × ℝ[X] × ℝ[X]
   | [] => (1, 0, 0)
   | s :: w =>
       let v := polynomialRun ω w
       (v.1 - C s * (X * v.2.1), C s * (X * v.1 - C ω * v.2.2), C (s*ω) * v.2.1)
 
+/-- Second coefficient of the constant mode, and first coefficients of the
+two Fourier coordinates. -/
 def run (ω : ℝ) : List ℝ → ℝ × ℝ × ℝ
   | [] => (0, 0, 0)
   | s :: w =>
@@ -445,6 +467,7 @@ theorem polynomial_coefficients (ω : ℝ) (w : List ℝ) :
     obtain ⟨hc, hx, hy, hcc, hxx, hyy⟩ := ih
     simp [polynomialRun, run, coeff_X_mul, hc, hx, hy, hcc, hxx, hyy, mul_assoc]
 
+/-- Sum over nonempty prefixes with a weight indexed by length minus one. -/
 def prefixes (w : List ℝ) (f : ℕ → ℝ) : ℝ :=
   ∑ j ∈ Finset.range w.length, (w.take (j + 1)).prod * f j
 
@@ -465,6 +488,7 @@ theorem prefixes_scale (s : ℝ) (w : List ℝ) (f : ℕ → ℝ) :
   intro j _
   ring
 
+/-- Oscillation of the injected Fourier mode after successive rotations. -/
 def wave (ω : ℝ) : ℕ → ℝ × ℝ
   | 0 => (1, 0)
   | n+1 => (-ω * (wave ω n).2, ω * (wave ω n).1)
@@ -479,6 +503,7 @@ theorem modes_as_prefixes (ω : ℝ) (w : List ℝ) :
     rw [prefixes_scale, prefixes_scale, ← ih.1, ← ih.2]
     constructor <;> ring
 
+/-- An interval of length j+1 has this signed coefficient. -/
 def windowWeight (ω : ℝ) : ℕ → ℝ
   | 0 => 0
   | j+1 => -(wave ω j).1
@@ -521,6 +546,7 @@ theorem windowWeight_closed (ω : ℝ) (j : ℕ) :
     rw [if_pos h]
     exact (congrArg (windowWeight ω) hj).trans (windowWeight_even_length ω (j/2))
 
+/-- Sum the contribution starting at each vertex of the word. -/
 def windowSum (ω : ℝ) (w : List ℝ) : ℝ :=
   ∑ i ∈ Finset.range w.length, prefixes (w.drop i) (windowWeight ω)
 
@@ -539,6 +565,7 @@ theorem run_as_windowSum (ω : ℝ) (w : List ℝ) :
     rw [hn]
     ring
 
+/-- A finite sign word can replace every interval product by its two endpoint phases. -/
 theorem interval_product (w : List ℝ) (hs : ∀ s ∈ w, s^2 = 1) (i j : ℕ) :
     ((w.drop i).take j).prod = (w.take i).prod * (w.take (i+j)).prod := by
   have hprod (u : List ℝ) (hu : ∀ s ∈ u, s^2 = 1) : u.prod^2 = 1 := by
@@ -551,6 +578,8 @@ theorem interval_product (w : List ℝ) (hs : ∀ s ∈ w, s^2 = 1) (i j : ℕ) 
   have hp := hprod (w.take i) (fun s hs' => hs s (List.mem_of_mem_take hs'))
   rw [List.take_add, List.prod_append, ← mul_assoc, ← sq, hp, one_mul]
 
+/-- Exact second perturbation coefficient, for every word and real frequency.
+The odd interval weights vanish and the even interval weights are explicit above. -/
 theorem second_coefficient_eq_phase_windows (ω : ℝ) (w : List ℝ)
     (hs : ∀ s ∈ w, s^2 = 1) :
     (polynomialRun ω w).1.coeff 2 =
@@ -571,6 +600,8 @@ theorem first_coefficient_zero (ω : ℝ) (w : List ℝ) :
   | cons s w ih =>
     simp [polynomialRun, coeff_X_mul, ih, (polynomial_coefficients ω w).2.1]
 
+/-- The sign of the window sum produces a strict improvement from the
+unperturbed density in a whole punctured neighborhood of zero. -/
 theorem positive_window_strict_perturbation (ω : ℝ) (w : List ℝ)
     (h : 0 < windowSum ω w) :
     ∀ᶠ ε in 𝓝 (0 : ℝ), ε ≠ 0 → 1 < (polynomialRun ω w).1.eval ε := by
@@ -610,6 +641,7 @@ end
 -- Project module FiniteModePerturbation
 section
 
+/-! From a rotation plane of a finite skew kernel to ordinary tournament witnesses. -/
 
 namespace ChenLin.FiniteMode
 
@@ -633,6 +665,7 @@ omit [Nonempty V] in
 @[simp] theorem avg_scale (c : ℝ) (f : V → ℝ) :
     avg (fun i => c * f i) = c * avg f := by simp [avg, ← Finset.mul_sum, mul_div_assoc]
 
+/-- All identities refer to the normalized counting measure on the types. -/
 structure Rotation (V : Type*) [Fintype V] (ω : ℝ) where
   base : V → V → ℝ
   h : V → ℝ
@@ -659,6 +692,8 @@ theorem step_eq (b : Bool) (ε : ℝ) (i j : V) :
     2 * step (D.prob ε) b i j = 1 + sign b * (D.base i j + ε*(D.h i-D.h j)) := by
   cases b <;> simp [prob, step, sign, D.skew j i] <;> ring
 
+/-- The normalized transfer sends the three distinguished coordinates to
+exactly the three polynomial coefficients used in the window calculation. -/
 private theorem transfer (b : Bool) (ε c x y : ℝ) (i : V) :
     avg (fun j => 2 * step (D.prob ε) b i j * (c+x*D.h j+y*D.g j)) =
       (c - sign b * ε * x) + sign b*(ε*c-ω*y)*D.h i + sign b*ω*x*D.g i := by
@@ -706,6 +741,8 @@ theorem normalized_density_eval (w : List Bool) (ε : ℝ) :
   change avg _ = _
   simp [D.mean_h, D.mean_g]
 
+/-- Any finite rotation plane with strictly interior arc probabilities converts
+a positive window coefficient into a finite loopless tournament counterexample. -/
 theorem strict_witness_of_eventually [LinearOrder V] (hinterior : ∀ i j, |D.base i j| < 1)
     (w : List Bool) (hw : ∀ᶠ ε in 𝓝 (0 : ℝ), ε ≠ 0 →
       1 < (polynomialRun ω (w.map sign)).1.eval ε) :
@@ -760,6 +797,9 @@ end
 -- Project module TwoBlockPerturbation
 section
 
+/-! A homogeneous pair and an alternating pair have exact affine transfer laws
+for the second perturbation coefficient. All estimates are uniform in both
+block lengths. -/
 
 namespace ChenLin.FlipWindow
 
@@ -812,6 +852,7 @@ private theorem bounded_pair (ω b : ℝ) (hb : |b| = 1) (hy : ω^2 < 1)
           _ ≤ 1 + D := by simpa [D] using add_le_add_left ih 1
       _ = _ := hD
 
+/-- Explicit bounded error for the two-block window coefficient. -/
 theorem twoBlock_lower (ω : ℝ) (hy : ω^2 < 1) (m l : ℕ) :
     2 * (m : ℝ) / (1 - ω^2) - 2 * (l : ℝ) / (1 + ω^2) -
         3 * (1 + ω^2) / (1 - ω^2)^2 ≤ windowSum ω (twoBlockWord m l) := by
@@ -867,6 +908,7 @@ private theorem pairs_length (b : ℝ) (w : List ℝ) (k : ℕ) :
 theorem twoBlock_length (m l : ℕ) : (twoBlockWord m l).length = 2*(m+l) := by
   simp [twoBlockWord, pairs_length, Nat.mul_add]
 
+/-- Count internal vertices whose two edge signs differ. -/
 noncomputable def directionFlips : List ℝ → ℕ
   | a :: b :: w => (if a = b then 0 else 1) + directionFlips (b :: w)
   | _ => 0
@@ -893,6 +935,8 @@ theorem twoBlock_flips_le (m l : ℕ) : directionFlips (twoBlockWord m l) ≤ 2*
     have hb := cons_flip_le (-1) (pairs (-1) m (pairs 1 l []))
     omega
 
+/-- Every rational block proportion on the strict side of the threshold
+gives violating perturbation polynomials at all sufficiently large scales. -/
 theorem eventually_twoBlock_violation (ω : ℝ) (hy : ω^2 < 1) (m l : ℕ)
     (h : (1 - ω^2) * (m + l : ℝ) < 2 * (m : ℝ)) :
     ∀ᶠ t : ℕ in Filter.atTop, ∀ᶠ ε in 𝓝 (0 : ℝ), ε ≠ 0 →
@@ -925,6 +969,9 @@ end
 -- Project module PathThreshold
 section
 
+/-! Chen and Lin's Problem 6.2. A Boolean word orients each edge of the path;
+the threshold uses strictly fewer flips. Tournament arcs are irreflexive, and
+the homomorphism count ranges over all assignments of the path vertices. -/
 
 namespace ChenLin.PathThreshold
 open Filter ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.FlipWindow
@@ -972,6 +1019,8 @@ private theorem ratio_le_one (n : ℕ) : ratio n ≤ 1 := by
   · apply (div_le_iff₀ (by positivity : (0:ℝ) < n)).2
     simpa using (show (f n : ℝ) ≤ n by exact_mod_cast f_le_length n)
 
+/-- A homogeneous-block estimate with one extra block yields exactly the
+desired asymptotic lower bound once applied uniformly to all words. -/
 theorem lower_of_budget {s : ℝ} (hs : s ∈ Set.Icc 0 1)
     (h : ∀ w : List Bool, (flips w : ℝ)+1 ≤ s*w.length → TAS w) :
     s ≤ liminf ratio atTop := by
@@ -1105,11 +1154,13 @@ end
 -- Project module CyclicModeFrequency
 section
 
+/-! The first Fourier sine coefficient of the regular odd cyclic tournament. -/
 namespace ChenLin.CyclicMode
 open Filter Real Finset
 open scoped Topology
 noncomputable section
 
+/-- The cyclic host has order `2m+3` and its positive steps are `1,...,m+1`. -/
 def order (m : ℕ) : ℝ := 2 * (m : ℝ) + 3
 
 def angle (m : ℕ) : ℝ := π / order m
@@ -1248,6 +1299,8 @@ private theorem weighted_action (A : Finset (ZMod N)) (i : ZMod N) (a b : ℝ) (
 
 def frequencyOf (A : Finset (ZMod N)) : ℝ := (2 * ∑ u ∈ A, (χ u).im) / N
 
+/-- A finite circulation with antisymmetric increments diagonalizes on the first
+character. Scaling its entries by `b` scales the rotation frequency by `b`. -/
 def rotation (hN : 2 < N) (A : Finset (ZMod N)) (b : ℝ) :
     Rotation (ZMod N) (b * frequencyOf A) where
   base i j := b * K A i j
@@ -1296,6 +1349,7 @@ theorem rotation_interior (hN : 2 < N) (A : Finset (ZMod N)) (b : ℝ) (hb : |b|
 
 abbrev size (m : ℕ) := 2*m+3
 
+/-- Positive cyclic increments, one for each integer from 1 through m+1. -/
 def steps (m : ℕ) : Finset (ZMod (size m)) :=
   (range (m+1)).image (fun j => ((j+1 : ℕ) : ZMod (size m)))
 
@@ -1326,6 +1380,8 @@ theorem steps_frequency (m : ℕ) : frequencyOf (steps m) = frequency m := by
     simp only [ZMod.val_natCast_of_lt ha', ZMod.val_natCast_of_lt hb'] at hv
     omega
 
+/-- Each frequency appearing in the sine sum has a finite rotation model with a
+strictly interior base after multiplication by any scalar of magnitude below one. -/
 theorem has_rotation (m : ℕ) (b : ℝ) (hb : |b| < 1) :
     ∃ D : Rotation (ZMod (size m)) (b * frequency m), ∀ i j, |D.base i j| < 1 := by
   rw [← steps_frequency]
@@ -1344,6 +1400,8 @@ theorem interior_rotation_of_lt {ω : ℝ} (h0 : 0 ≤ ω) (hω : ω < 2 / Real.
   exact (congrArg P (div_mul_cancel₀ ω hp.ne')).mp (has_rotation m (ω / frequency m) hb)
 
 open ChenLin.FiniteHost ChenLin.FlipWindow in
+/-- Positivity of the finite-word window sum at any interior frequency is
+witnessed by a finite ordinary loopless tournament. -/
 theorem window_finite_witness {ω : ℝ} (h0 : 0 ≤ ω) (hω : ω < 2 / Real.pi)
     (w : List Bool) (hwin : 0 < windowSum ω (w.map ChenLin.FiniteMode.sign)) :
     ∃ (t m : ℕ) (R : (ZMod (size t) × Fiber m) → (ZMod (size t) × Fiber m) → Prop),
@@ -1363,11 +1421,14 @@ end
 -- Project module FlipThresholdUpper
 section
 
+/-! The closed-form upper bound for the original finite-host path threshold. -/
 
 namespace ChenLin.PathThreshold
 open Filter ChenLin.CyclicMode
 open scoped Topology
 
+/-- The finite cyclic kernels realize all frequencies below 2/π. The endpoint
+is only used after passing to a limit. -/
 theorem liminf_upper : liminf ratio atTop ≤ (1-4/Real.pi^2)/2 := by
   let e := 2/Real.pi
   have he : 0 < e := by dsimp [e]; positivity
@@ -1396,6 +1457,7 @@ end
 -- Project module FrozenBoxBase
 section
 
+/-! Rational endpoint arithmetic for the frozen-center coefficient certificates. -/
 namespace ChenLin.FrozenBox
 
 structure B where
@@ -1534,6 +1596,7 @@ end
 -- Project module FrozenBoxTables
 section
 
+/-! Generated dyadic witnesses; the checker verifies each row. -/
 namespace ChenLin.FrozenBox
 
 def box0 : Box := ⟨9/32, 5/16, 3/4, 1⟩
@@ -1687,6 +1750,7 @@ end
 -- Project module FrozenBoxOps
 section
 
+/-! Scalar coefficient tests for the five frozen-center boxes. -/
 namespace ChenLin.FrozenBox
 def terms (n : ℕ) := if 6 ≤ n then (n-6)/2+1 else 0
 def unitB (n : ℕ) := B.pt (if n=0 then 1 else 0)
@@ -1736,6 +1800,7 @@ private theorem sum_even_entries (f : ℕ → ℝ) (m : ℕ) :
 
 def evenR (J : ℕ → ℝ) (r : ℕ) := if r%2=0 then (-1:ℝ)^(r/2)*J (r/2) else 0
 
+/-- Expand the even-series convolution in the coefficient resolvent. -/
 theorem tail_eq (J f : ℕ → ℝ) (n : ℕ) :
     lagR 6 (convR (evenR J) f) n =
       sumR (fun i => signedR i (J i * f (n-6-2*i))) (terms n) := by
@@ -1937,6 +2002,8 @@ def remainderBound (b : Box) (q x : ℝ) (J : ℕ → ℝ) : Prop :=
   ∀ i, 0 ≤ J i ∧ J i ≤ (1/2-q)^i *
     (q * ((b.nu : ℝ)^2 + ((1/2-q)-2*b.nu)*((1/2-q)*x)))
 
+/-- Every actual nonnegative scalar recurrence in the rectangle passes the
+prefix and terminal inequalities for one of the five stopping lengths. -/
 theorem rectangle {q x : ℝ} {D : ℕ → ℝ}
     (hq : q ∈ Set.Icc (1/4:ℝ) (5/16)) (hx : x ∈ Set.Icc (0:ℝ) 1)
     (models : ∀ b, admissible b q x → ∃ J A C,
@@ -1953,6 +2020,8 @@ end
 -- Project module SegmentLower
 section
 
+/-! Reduction of the universal lower bound to one homogeneous-segment estimate
+per host, with a common rate S for every length and both orientations. -/
 
 namespace ChenLin.SegmentLower
 
@@ -2002,6 +2071,8 @@ private theorem flips_pair (a b : Bool) (w : List Bool) :
   cases a <;> cases b <;> norm_num [flips, directionFlips, sign]
 
 omit [Nonempty V] in
+/-- The prefix is a homogeneous run of length k. Charging one P for this run
+and each subsequent change gives a single exponent, even for mixed run lengths. -/
 theorem apply_runs {K : V → V → ℝ} {S P : ℝ} (hS : 0 < S)
     (hblock : ∀ (b : Bool) (k : ℕ), 0 < k → ∀ f : V → ℝ,
       rms (applyWord K (List.replicate k b) f) ≤ S^((k:ℝ)-P) * rms f)
@@ -2087,6 +2158,8 @@ private theorem density_mono {K L : V → V → ℝ} (hK : ∀ i j, 0 ≤ K i j)
           mul_le_mul (hs j).2 (ih j).2 (ih j).1 ((hs j).1.trans (hs j).2)) (Nat.cast_nonneg _)
   exact div_le_div_of_nonneg_right (Finset.sum_le_sum fun i _ => (hr w i).2) (Nat.cast_nonneg _)
 
+/-- Operator-norm sufficient condition on the whole class of complete
+normalized kernels. The existential rate is outside all block quantifiers. -/
 def UniformSegments (P : ℝ) : Prop :=
   ∀ (V : Type) [Fintype V] [Nonempty V] (K : V → V → ℝ), (∀ i j, K i j ∈ Set.Icc 0 2) →
     (∀ i j, K i j + K j i = 2) →
@@ -2142,6 +2215,8 @@ end
 -- Project module RegularSegments
 section
 
+/-! The zero-variance case of the lower bound. On a regular finite tournament
+kernel both forward and reverse transfers contract the uniform mean-square norm. -/
 
 namespace ChenLin.SegmentLower
 
@@ -2164,6 +2239,7 @@ theorem average_swap (f : V → V → ℝ) :
   simp only [avg, ← Finset.sum_div]
   rw [Finset.sum_comm]
 
+/-- The transpose of a regular complete kernel is regular. -/
 theorem step_regular {K : V → V → ℝ} (hc : ∀ i j, K i j + K j i = 2)
     (hr : ∀ i, avg (K i) = 1) (b : Bool) (i : V) : avg (step K b i) = 1 := by
   cases b
@@ -2174,6 +2250,7 @@ theorem step_regular {K : V → V → ℝ} (hc : ∀ i j, K i j + K j i = 2)
   · exact hr i
 
 omit [Nonempty V] in
+/-- Weighted variance gives the pointwise Jensen inequality used at every row. -/
 private theorem weighted_square (W f : V → ℝ) (hW : ∀ i, 0 ≤ W i) (hn : avg W = 1) :
     (avg (fun i => W i * f i))^2 ≤ avg (fun i => W i * (f i)^2) := by
   let a := avg (fun i => W i*f i)
@@ -2211,6 +2288,8 @@ theorem regular_contraction {K : V → V → ℝ} (hK : ∀ i j, 0 ≤ K i j)
       funext j
       simp_rw [mul_comm (step K b _ j), avg_scale, hcol, mul_one]
 
+/-- The S=1 choice is valid uniformly in t, the direction, and the input.
+In fact every mixed word is already a contraction. -/
 theorem regular_word_contraction {K : V → V → ℝ} (hK : ∀ i j, 0 ≤ K i j)
     (hc : ∀ i j, K i j + K j i = 2) (hr : ∀ i, avg (K i) = 1)
     (w : List Bool) (f : V → ℝ) : rms (applyWord K w f) ≤ rms f := by
@@ -2230,6 +2309,8 @@ theorem zero_variance_iff (K : V → V → ℝ) : degreeVariance K = 0 ↔ ∀ i
     nlinarith [sq_nonneg (avg (K i)-1)]
   · intro h; simp [degreeVariance, h]
 
+/-- Removing the zero-variance branch leaves only genuinely irregular hosts
+in the segment estimate. -/
 theorem uniform_of_positive_variance {P : ℝ}
     (h : ∀ (V : Type) [Fintype V] [Nonempty V] (K : V → V → ℝ),
       (∀ i j, K i j ∈ Set.Icc 0 2) → (∀ i j, K i j + K j i = 2) →
@@ -2261,6 +2342,9 @@ private theorem triple_add (f g : V → V → V → ℝ) :
     triple (fun x y z => f x y z + g x y z) = triple f + triple g := by
   simp [triple]
 
+/-- At most one vertex of an oriented triple is a source. Averaging this
+pointwise polynomial inequality bounds the variance for every admissible
+kernel, including triples whose types coincide. -/
 theorem degreeVariance_le_third {K : V → V → ℝ}
     (hK : ∀ i j, K i j ∈ Set.Icc 0 2) (hc : ∀ i j, K i j + K j i = 2) :
     degreeVariance K ≤ 1/3 := by
@@ -2316,6 +2400,8 @@ end
 -- Project module PurePathRecurrence
 section
 
+/-! The finite centered transfer for a consistently directed path. All averages
+use the uniform probability measure on the finite types. -/
 
 namespace ChenLin.PurePath
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower
@@ -2446,6 +2532,7 @@ theorem initial_masses {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2) :
   rw [hp] at h3
   exact ⟨h0,h1.1,h2.1,by linarith only [h3]⟩
 
+/-- The signed adjoint identity in the uniform inner product. -/
 theorem block_adjoint {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2) (u v : V → ℝ) :
     pair u (applyK (block K) v) = -pair (applyK (block K) u) v := by
   let F := fun i j => u i * (block K i j * v j)
@@ -2492,6 +2579,8 @@ private theorem transfer_pair (K : Kernel V) (hc : ∀ i j, K i j + K j i = 2)
     rw [comm]
     ring
 
+/-- Odd powers contribute zero; even powers give signed squares. This
+removes the need to choose eigenvectors when computing individual moments. -/
 theorem power_pair_parity {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2) (v : V → ℝ) (r : ℕ) :
     pair v (powerVector (block K) v (2*r)) =
       (-1:ℝ)^r * pair (powerVector (block K) v r) (powerVector (block K) v r) ∧
@@ -2501,6 +2590,8 @@ theorem power_pair_parity {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2) (v : 
   · rw [show 2*r+1 = r+(r+1) by omega, transfer_pair K hc v v r (r+1),
       powerVector, block_quadratic_zero hc,mul_zero]
 
+/-- Ordered coefficient convolution. The entries are masses of shorter
+directed paths and successive powers of the centered skew block. -/
 def history (K : Kernel V) (v : V → ℝ) : ℕ → V → ℝ
   | 0 => fun _ => 0
   | n+1 => fun i => ∑ r ∈ Finset.range (n+1), mass K (n-r) * powerVector (block K) v r i
@@ -2555,6 +2646,7 @@ end
 -- Project module CenteredEnergy
 section
 
+/-! Energy of the centered skew block on a finite tournament kernel. -/
 
 namespace ChenLin.CenteredEnergy
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
@@ -2636,6 +2728,9 @@ theorem energy_le {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
       _ = 1 := by simp
   linarith [energy_identity hc]
 
+/-- A real skew operator spends at least twice the squared length of its
+image of a unit vector in Hilbert–Schmidt energy. The comparison uses the
+antisymmetric rank-two kernel built from the vector and its image. -/
 theorem twice_image_le {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
     (u : V → ℝ) :
     2*pair (applyK (block K) u) (applyK (block K) u) ≤
@@ -2687,6 +2782,7 @@ end
 -- Project module MassRatios
 section
 
+/-! Adjacent directed-path densities for hosts of small degree variance. -/
 
 namespace ChenLin.MassRatios
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower
@@ -2710,6 +2806,8 @@ theorem moment_step {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
     moment K (j+1) ≤ (1/2-degreeVariance K)*moment K j :=
   image_variance_bound hc hr _
 
+/-- The quadratic identity uses a squared norm and holds for every real
+shift. In particular it bounds the second moment from below. -/
 theorem moment_quadratic {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
     (j : ℕ) (s : ℝ) :
     0 ≤ moment K j*s^2 - 2*moment K (j+1)*s + moment K (j+2) := by
@@ -2774,6 +2872,8 @@ theorem alternating_bounds (N : ℕ) (t : ℕ → ℝ)
     simp only [he, Finset.sum_neg_distrib, pow_zero,one_mul]
     constructor <;> linarith [hdec 0 (by omega)]
 
+/-- If the squared centered-block bound fits below g², the path density
+decreases and loses at most a factor g at each step. -/
 theorem adjacent {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
     (hr : ∀ i j, K i j ∈ Set.Icc 0 2) {g : ℝ} (hg : 0 ≤ g) (h1 : g ≤ 1)
     (hbeta : 1/2-degreeVariance K ≤ g^2) (hq : degreeVariance K ≤ g*(1-g))
@@ -2841,6 +2941,8 @@ end
 -- Project module MomentResolvent
 section
 
+/-! Exact power series for the means of a consistently directed path and
+the signed square residual around an arbitrary reference frequency. -/
 
 namespace ChenLin.MomentResolvent
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
@@ -2924,6 +3026,7 @@ private theorem even_residual (K : Kernel V) (s : ℝ) :
   · generalize n/2=j at hn; subst n
     simp only [map_add,map_sub,coeff_C_mul,odd_coeff,mul_zero,sub_zero,add_zero]
 
+/-- Second-order expansion of the exact centered kernel series. -/
 theorem shifted_moments (K : Kernel V) (s : ℝ) :
     (1+C s*X^2)^2*evenSeries (moment K) =
       C (degreeVariance K) + X^2*C (2*s*degreeVariance K - moment K 1) +
@@ -2999,6 +3102,9 @@ theorem quad_refC (q s : ℝ) : unitQuadratic s * refC q s = refA q s := by
     simp [unitQuadratic]
   rw [refC,mul_left_comm,h,mul_one]
 
+/-- Exact perturbation about a rationally selectable pair of parameters.
+Only the scalar deviations and the nonnegative shifted moments remain on
+the right. This identity is valid for every finite complete kernel. -/
 theorem frozen_comparison {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2) (q₀ s : ℝ) :
     D K = atom q₀ s -
       X^2*(C (degreeVariance K-q₀)*(refA q₀ s*D K)) +
@@ -3100,6 +3206,9 @@ end
 -- Project module ShortGram
 section
 
+/-! Scalar Schur estimates for directed blocks of lengths one and two.
+The lower bound on the inverse power uses an elementary exponential inequality
+and the first three terms of (1-x)⁻². The quadratic coefficient 7/5 suffices. -/
 
 namespace ChenLin.ShortGram
 noncomputable section
@@ -3154,6 +3263,7 @@ private theorem inverse_quadratic {x e : ℝ} (hx : x ∈ Set.Ico 0 1) (he : 2 �
     _ ≤ _ := mul_le_mul hp hr (by nlinarith [mul_nonneg (sub_nonneg.mpr he) hx.1])
       (Real.rpow_nonneg hy.le _)
 
+/-- Common bound, valid for the exponents E=2(P-t) at t=1,2. -/
 theorem rate_power_lower {q e : ℝ} (hq : q ∈ Set.Icc 0 0.23)
     (he : 2.72 ≤ e) :
     1+e*c*q + (7/5)*q^2 ≤ (rate q)^(-e) := by
@@ -3177,6 +3287,7 @@ theorem rate_power_lower {q e : ℝ} (hq : q ∈ Set.Icc 0 0.23)
   dsimp [x] at hm ⊢
   nlinarith only [hm,h]
 
+/-- The two-coordinate Schur test, directly in quadratic-form language. -/
 theorem schur {A D B X : ℝ} (hA : A < X) (hdet : B^2 ≤ (X-A)*(X-D)) (x y : ℝ) :
     A*x^2+2*B*x*y+D*y^2 ≤ X*(x^2+y^2) := by
   have hh := mul_nonneg (sub_nonneg.mpr hdet) (sq_nonneg y)
@@ -3190,6 +3301,8 @@ private theorem slope_one : (2*(P-1))*c = P := by
   unfold P c
   field_simp; ring
 
+/-- Sharp Gram estimate for t=1. The inputs are an upper bound on the
+constant and centered diagonal blocks and a square bound on their mixed term. -/
 theorem gram_one {q B : ℝ} (hq : q ∈ Set.Ioc 0 0.23) (hB : B^2 ≤ (1+a)*q) (x y : ℝ) :
     (1+q)*x^2+2*B*x*y+(a+q)*y^2 ≤ rate q ^ (2*(1-P)) * (x^2+y^2) := by
   have hP := constants.2.2.1
@@ -3284,6 +3397,8 @@ end
 -- Project module ShortBlockOperator
 section
 
+/-! The length-one Gram bound on a finite host from its centered spectral bound.
+All scalar products are for the uniform measure. -/
 
 namespace ChenLin.ShortBlock
 open ChenLin.PurePath ChenLin.SegmentLower ChenLin.FiniteMode ChenLin.ShortGram
@@ -3418,6 +3533,9 @@ def gramVector (K : Kernel V) : V → ℝ :=
   let q := degreeVariance K
   fun i => (-1)*d i + (1-q)*B d i + B (B d) i + B (B (B d)) i
 
+/-- The Gram mixed vector at t=2 has an exact four-moment norm. Positivity of
+energy(a·d+B²d) controls the negative moment coefficient sharply, without
+choosing an eigenbasis or introducing a spectral probability measure. -/
 theorem mixed_two_energy {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
     (hB : CenteredBound K a) (hq : degreeVariance K ∈ Set.Icc 0 0.23) :
     energy (gramVector K) ≤ degreeVariance K *
@@ -3720,6 +3838,7 @@ private theorem rate_pos {q : ℝ} (hq : q ∈ Set.Icc 0 0.23) : 0 < rate q := b
   dsimp [rate]
   nlinarith [mul_nonneg hq.1 (sub_nonneg.mpr constants.2.1.le),sq_nonneg q,hq.2]
 
+/-- Both short blocks, ready to insert into the uniform segment estimate. -/
 theorem short_segments {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
     (hB : CenteredBound K a) (hq : degreeVariance K ∈ Set.Ioc 0 0.23)
     (b : Bool) (n : ℕ) (hn : n=1 ∨ n=2) (f : V → ℝ) :
@@ -3766,6 +3885,7 @@ end
 -- Project module SkewKernelNorm
 section
 
+/-! Sharp two-dimensional angular estimate for real skew tournament kernels. -/
 namespace ChenLin.SkewNorm
 open MeasureTheory Set Finset Real
 open scoped Interval BigOperators
@@ -3883,6 +4003,8 @@ private theorem shift_bound (w x : ι → ℝ) (t : ℝ) :
   unfold energy
   linarith
 
+/-- Conditional negative definiteness of the chord length implies that a circle
+measure has maximal mean chord length when it is invariant under rotation. -/
 theorem sine_energy_le (w x : ι → ℝ) :
     π * energy w x x ≤ 2 * (∑ i, w i)^2 := by
   let F (i j : ι) (t : ℝ) := w i*w j*(|sin (x i-(x j+t))| + |sin (x i+t-x j)|)
@@ -3984,6 +4106,8 @@ theorem bilinear_bound (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (h1 : ∑ i, w i
   rw [he] at hm
   nlinarith [mul_le_mul_of_nonneg_left bd pi_pos.le]
 
+/-- On a finite probability space, every real skew kernel bounded in absolute
+value by one has operator norm at most `2/π` in its weighted Euclidean norm. -/
 theorem skew_kernel_square_norm (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (h1 : ∑ i, w i = 1)
     (A : ι → ι → ℝ) (hs : ∀ i j, A j i = -A i j) (ha : ∀ i j, |A i j| ≤ 1)
     (v : ι → ℝ) : squareNorm w (action w A v) ≤ (2/π)^2 * squareNorm w v := by
@@ -4014,6 +4138,8 @@ end
 -- Project module ShortBlockFinite
 section
 
+/-! The centered spectral hypotheses for the short-block Schur bounds hold
+for every finite normalized complete kernel. -/
 
 namespace ChenLin.ShortBlock
 open ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath ChenLin.ShortGram
@@ -4060,12 +4186,14 @@ theorem centered_sharp {K : Kernel V} (hc : ∀ i j, K i j+K j i=2) (hr : ∀ i 
   rw [hE] at hh
   linarith only [hh,sq_nonneg t]
 
+/-- The two complementary caps on the centered block, for mean-zero input. -/
 theorem centered_min {K : Kernel V} (hc : ∀ i j, K i j+K j i=2) (hr : ∀ i j, K i j ∈ Set.Icc 0 2)
     (v : V → ℝ) (hv : avg v=0) :
     energy (applyK (block K) v) ≤ min a (1/2-degreeVariance K)*energy v := by
   rw [min_mul_of_nonneg _ _ (energy_nonneg v)]
   exact le_min (centered_sharp hc hr v hv) (CenteredEnergy.image_variance_bound hc hr v)
 
+/-- Unconditional low-variance estimates for t=1 and t=2, in either direction. -/
 theorem short_segments_finite {K : Kernel V} (hc : ∀ i j, K i j+K j i=2)
     (hr : ∀ i j, K i j ∈ Set.Icc 0 2) (hq : degreeVariance K ∈ Set.Ioc 0 0.23)
     (b : Bool) (n : ℕ) (hn : n=1 ∨ n=2) (f : V → ℝ) :
@@ -4080,6 +4208,8 @@ end
 -- Project module GeometricMajorant
 section
 
+/-! Cubic geometric majorants for consistently oriented paths on finite
+tournament kernels of variance at most one quarter. -/
 
 namespace ChenLin.GeometricMajorant
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
@@ -4250,6 +4380,8 @@ private theorem product_positive {f g : Series} (hf : ∀ n, 0 ≤ seq f n) (hg 
   rw [seq_product]
   exact Finset.sum_nonneg fun i _ => mul_nonneg (hf i) (hg (n-i))
 
+/-- The cubic certificate accepts any admissible upper bound on the
+normalized moment ratios. Its conclusion is the actual finite path mean. -/
 theorem cubic_geometric {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
     (hrange : ∀ i j, K i j ∈ Set.Icc 0 2) (hqmax : degreeVariance K ≤ 1/4)
     {b r : ℝ} (hb : 0≤b) (hbs : b≤1/2-degreeVariance K)
@@ -4319,6 +4451,8 @@ theorem transition_means {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
   nlinarith only [hb,hq.1]
 
 
+/-- The uniform base with sharp linear coefficient in the small-variance
+regime. A tighter cubic root may be used by individual boxes. -/
 theorem linear_rate_means {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
     (hrange : ∀ i j, K i j ∈ Set.Icc 0 2) (hqmax : degreeVariance K ≤ 1/4) (n : ℕ) :
     mass K (n+1) ≤ (1-ShortGram.c*degreeVariance K)^n := by
@@ -4355,6 +4489,8 @@ end
 -- Project module HighVarianceTail
 section
 
+/-! Geometric propagation of consistently oriented path means and a Schur
+tail bound. All inequalities below refer to finite-host transfer kernels. -/
 
 namespace ChenLin.GeometricTail
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower
@@ -4429,6 +4565,8 @@ theorem cut_bound {K : V → V → ℝ} (h : ∀ i j, K i j ∈ Set.Icc 0 2)
       exact power_mono h b t (fun j => by simpa using row_bound h b s j)
     _ = _ := by simp only [power_scale, avg_scale, mean]
 
+/-- All indices beyond a finite certificate follow by strong induction
+using a single removed edge, including the boundary n=N. -/
 theorem geometric_of_prefix {K : V → V → ℝ} (h : ∀ i j, K i j ∈ Set.Icc 0 2)
     (b : Bool) {r : ℝ} (hr : r ∈ Set.Ioc 0 1) {N : ℕ} (hN : 0 < N)
     (hs : ∀ j, 0<j → j<N → mean K b j ≤ r^(j-1))
@@ -4451,6 +4589,7 @@ theorem geometric_of_prefix {K : V → V → ℝ} (h : ∀ i j, K i j ∈ Set.Ic
             have hp := mul_le_mul_of_nonneg_left htail (pow_nonneg hr.1.le N)
             rwa [← pow_add, show N+(n-N-1) = n-1 by omega] at hp
 
+/-- The (t+1)-edge kernel with both endpoint types fixed. -/
 def edgeKernel (K : V → V → ℝ) (b : Bool) : ℕ → V → V → ℝ
   | 0 => step K b
   | t+1 => fun i j => avg fun z => step K b i z * edgeKernel K b t z j
@@ -4584,6 +4723,8 @@ private theorem eighth_block : 2*(0.798:ℝ)^6 ≤ (0.87:ℝ)^((8:ℝ)-ShortGram
   exact hq.trans (Real.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num)
     (by linarith [ShortGram.constants.2.2.1]))
 
+/-- The rational certificate for the mean sequence supplies the only host
+input to this tail theorem. Its numerical check at t=8 is internal to Lean. -/
 theorem all_high_blocks {K : V → V → ℝ} (h : ∀ i j, K i j ∈ Set.Icc 0 2)
     (hm : ∀ n, 0<n → mean K true n ≤ (0.798:ℝ)^(n-1)) (b : Bool)
     (n : ℕ) (hn : 8 ≤ n) (f : V → ℝ) :
@@ -4616,6 +4757,9 @@ end
 -- Project module HighVarianceMeans
 section
 
+/-! For degree variance at least 5/16, a single block of length eight
+controls every directed-path mean. This proof uses exact inequalities for
+the first three moments of the finite centered skew block. -/
 
 namespace ChenLin.HighVarianceMeans
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
@@ -4718,6 +4862,8 @@ end
 -- Project module HighVarianceSegments
 section
 
+/-! The finite rational rectangles and the host moments together give the
+large-variance, long-segment estimate over the full stated range. -/
 namespace ChenLin.HighVarianceSegments
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
 open ChenLin.MassRatios ChenLin.MomentResolvent ChenLin.GeometricTail
@@ -4774,6 +4920,7 @@ theorem all_means {K : Kernel V} (hc : ∀ i j, K i j + K j i=2)
   · intro j hj hj'; rw [mean_eq_mass,show (0.798:ℝ) = 399/500 by norm_num]; exact hs j hj hj'
   · rw [mean_eq_mass,show (0.798:ℝ) = 399/500 by norm_num]; exact ht
 
+/-- The manuscript's entire high-variance tail, on the original hosts. -/
 theorem high_variance_segments {K : Kernel V} (hc : ∀ i j, K i j + K j i=2)
     (hr : ∀ i j, K i j ∈ Set.Icc 0 2) (hq : 0.23 ≤ degreeVariance K)
     (b : Bool) (n : ℕ) (hn : 8 ≤ n) (f : V → ℝ) :
@@ -4787,6 +4934,7 @@ end
 -- Project module LongBoxRow
 section
 
+/-! Exact row semantics for the low-variance long-segment certificate. -/
 namespace ChenLin.LongBoxTable
 
 structure Entry (α : Type) where
@@ -4880,6 +5028,8 @@ end
 -- Project module LongBoxInequalities
 section
 
+/-! Real inequalities used to turn rational interval checks for long
+segments into bounds at every real parameter in the same box. -/
 
 namespace ChenLin.LongBoxInequalities
 open scoped BigOperators
@@ -4902,6 +5052,8 @@ theorem log_gap {u r : ℝ} (hr : 0<r) (hu : 0<u) :
   rw [sub_div,div_self hu.ne']
   linarith only [h]
 
+/-- On q∈[lo,hi], use the lower quadratic term on the bare rate.
+The improvement S/R is measured by an exact first-order log gap. -/
 theorem box_log_bounds {q lo κ w S : ℝ} (hl : 0≤lo) (hlq : lo≤q)
     (hw : 0≤w) (hwκ : w≤κ) (hR : 0<1-κ*q) (hS : 1-w*q≤S) :
     q*(κ+κ^2*lo/2) ≤ -Real.log (1-κ*q) ∧
@@ -4923,6 +5075,8 @@ theorem box_log_bounds {q lo κ w S : ℝ} (hl : 0≤lo) (hlq : lo≤q)
       _ = ((1-w*q)-(1-κ*q))/(1-w*q) := by ring
       _ ≤ _ := by linarith only [h,hlog]
 
+/-- Conversion of lower log estimates to the exponential budget at the
+first segment length in the box. The gain is divided by q before q→0. -/
 theorem base_comparison {R S q lo P a d e γ : ℝ} {n : ℕ}
     (hR : 0<R) (hS : 0<S) (hl : 0≤lo) (hlo : lo≤q)
     (hP : 1≤P) (hn : P≤(n:ℝ)+1)
@@ -4946,6 +5100,8 @@ theorem base_comparison {R S q lo P a d e γ : ℝ} {n : ℕ}
 
 def channelShape (u y : ℝ) := (1+y/u)*(1-y+y^2/u)^2
 
+/-- The maximum of the long-channel polynomial on [0,b] occurs at an
+endpoint. This finite chord identity avoids a subdivision of the spectrum. -/
 theorem shape_endpoints {u b y : ℝ} (hu : 0<u) (hu1 : u≤1)
     (hb : b≤1/2) (hy : y∈Set.Icc 0 b) :
     channelShape u y ≤ max 1 (channelShape u b) := by
@@ -4980,6 +5136,8 @@ end
 -- Project module LongBoxRates
 section
 
+/-! Analytic implications of the rational geometric-rate and log-gain
+checks for each box in the variance parameter. -/
 namespace ChenLin.LongBoxRates
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
 open ChenLin.GeometricMajorant ChenLin.LongBoxInequalities ChenLin.ShortGram
@@ -5075,6 +5233,7 @@ end
 -- Project module SpectralChannels
 section
 
+/-! Two real scalar channels of a polynomial in a finite-dimensional skew operator. -/
 namespace ChenLin.SpectralChannels
 
 open Finset
@@ -5082,10 +5241,12 @@ open scoped RealInnerProductSpace
 noncomputable section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
+/-- Coefficients are listed in ascending order of the power. -/
 def run (B : E →ₗ[ℝ] E) : List ℝ → E →ₗ[ℝ] E
   | [] => 0
   | a::l => a • LinearMap.id + B.comp (run B l)
 
+/-- Real coefficient and coefficient of the first skew power, on a plane with B² = -y. -/
 def channels (y : ℝ) : List ℝ → ℝ × ℝ
   | [] => (0,0)
   | a::l => (a-y*(channels y l).2, (channels y l).1)
@@ -5132,6 +5293,8 @@ private theorem gram_plane (B : E →ₗ[ℝ] E) (y : ℝ) (e : E) (he : B (B e)
 
 variable [FiniteDimensional ℝ E]
 
+/-- The same nonnegative spectral masses and nodes work for every polynomial.
+The measure has mass `‖d‖²` and is supported on the interval proved for `-B²`. -/
 theorem finite_spectral_channels (B : E →ₗ[ℝ] E) (d : E) (β : ℝ)
     (hs : ∀ x y, ⟪B x,y⟫ = -⟪x,B y⟫) (hn : ∀ x, ‖B x‖^2 ≤ β * ‖x‖^2) :
     ∃ (y w : Fin (Module.finrank ℝ E) → ℝ),
@@ -5172,6 +5335,8 @@ theorem finite_spectral_channels (B : E →ₗ[ℝ] E) (d : E) (β : ℝ)
         apply sum_congr rfl; intro i _
         ring
 
+/-- The list is read back from the newest mass. Entries can grow by at most
+`1/g` at each step. -/
 def ratios (g : ℝ) : List ℝ → Prop
   | [] => True
   | [a] => 0 ≤ a
@@ -5234,6 +5399,8 @@ private theorem upper_first (g y a b c : ℝ) (l : List ℝ) (hg : 0 < g)
   field_simp [hg.ne']
   nlinarith only [hm]
 
+/-- Four coefficients provide a subtractive term in both channels. The factor
+on the right is valid for every longer list, including a missing third term. -/
 theorem long_channels (g y a b c d : ℝ) (l : List ℝ) (hg : 0 < g)
     (hy : 0 ≤ y) (hy' : y ≤ g^2) (h : ratios g (a::b::c::d::l)) :
     let p := channels y (a::b::c::d::l)
@@ -5247,6 +5414,7 @@ theorem long_channels (g y a b c d : ℝ) (l : List ℝ) (hg : 0 < g)
   dsimp only
   nlinarith only [e2,o2]
 
+/-- Coefficient history of the recurrence xₙ₊₁ = αₙ d + B xₙ. -/
 def descending (α : ℕ → ℝ) : ℕ → List ℝ
   | 0 => []
   | n+1 => α n :: descending α n
@@ -5258,6 +5426,8 @@ theorem ratios_descending (α : ℕ → ℝ) (g : ℝ)
   | 1 => h0 0
   | n+2 => ⟨h0 _,(hr n).2,(hr n).1,ratios_descending α g h0 hr (n+1)⟩
 
+/-- A pointwise bound on the two channel polynomials integrates against the
+actual nonnegative spectral masses. -/
 theorem long_run_bound (B : E →ₗ[ℝ] E) (v : E) (β g H : ℝ)
     (hs : ∀ x z, ⟪B x,z⟫ = -⟪x,B z⟫) (hn : ∀ x, ‖B x‖^2 ≤ β*‖x‖^2)
     (a b c d : ℝ) (l : List ℝ) (hr : ratios g (a::b::c::d::l))
@@ -5276,6 +5446,7 @@ section Host
 open ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath ChenLin.ShortBlock
 variable {V : Type*} [Fintype V] [Nonempty V]
 
+/-- The centered kernel acts on ordinary Euclidean coordinates. -/
 def hostOperator (K : Kernel V) : EuclideanSpace ℝ V →ₗ[ℝ] EuclideanSpace ℝ V where
   toFun x := WithLp.toLp 2 (applyK (block K) x.ofLp)
   map_add' x y := by
@@ -5303,6 +5474,8 @@ theorem host_skew {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2) :
   rw [block_adjoint hc x.ofLp z.ofLp]
   ring
 
+/-- Extend the sharp estimate from mean-zero vectors to the full space;
+the centered block kills constants. -/
 theorem host_bound {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
     (hr : ∀ i j, K i j ∈ Set.Icc 0 2) :
     ∀ x, ‖hostOperator K x‖^2 ≤ min ShortGram.a (1/2-degreeVariance K)*‖x‖^2 := by
@@ -5331,6 +5504,8 @@ theorem host_bound {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
   rw [mul_left_comm]
   exact mul_le_mul_of_nonneg_left hb (Nat.cast_nonneg _)
 
+/-- The polynomial used in the spectral theorem is exactly the actual centered
+homogeneous path message, for each length including zero. -/
 theorem centered_run {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2) (n : ℕ) :
     (run (hostOperator K) (descending (mass K) n) (WithLp.toLp 2 (bias K))).ofLp =
       centered K n := by
@@ -5343,6 +5518,8 @@ theorem centered_run {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2) (n : ℕ) 
     change mass K n * bias K i + applyK (block K) _ i = _
     rw [ih]
 
+/-- One spectral measure of total mass equal to the degree variance describes
+the normalized energy of every actual homogeneous path message. -/
 theorem host_spectral_channels {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
     (hr : ∀ i j, K i j ∈ Set.Icc 0 2) :
     ∃ (y w : Fin (Module.finrank ℝ (EuclideanSpace ℝ V)) → ℝ),
@@ -5398,6 +5575,9 @@ private theorem leading_bound (α : ℕ → ℝ) (g y : ℝ) (n : ℕ)
       (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hn' hsecond 2) hy)
     _ = _ := by ring
 
+/-- For low-variance kernels the only remaining input to the energy bound is
+a scalar certificate on the interval of spectral frequencies. Setting
+`useLong` to true uses the sharpened two-channel envelope from length four. -/
 theorem host_channel_bound {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
     (hr : ∀ i j, K i j ∈ Set.Icc 0 2) (hq : degreeVariance K ≤ 1/4)
     (n : ℕ) (useLong : Bool) (hlen : useLong = true → 4 ≤ n) (U : ℝ)
@@ -5450,12 +5630,16 @@ end
 -- Project module GramMoments
 section
 
+/-! Scalar moment evaluation of arbitrary oriented path profiles. This is the
+mathematical interpretation of the loss/coefficient-list recurrence in the
+finite Gram verifier. Coefficients are in ascending powers of the skew block. -/
 
 namespace ChenLin.GramMoments
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath ChenLin.ShortBlock
 noncomputable section
 variable {V : Type*} [Fintype V] [Nonempty V]
 
+/-- Dot product of a coefficient list with a shifted scalar sequence. -/
 def series (v : ℕ → ℝ) : ℕ → List ℝ → ℝ
   | _, [] => 0
   | j, c::p => c*v j + series v (j+1) p
@@ -5474,6 +5658,7 @@ def evalFrom (K : Kernel V) : ℕ → List ℝ → V → ℝ
 def gram (μ : ℕ → ℝ) (p r : List ℝ) : ℝ :=
   series (fun i => series (fun j => (-1)^i*signedMoment μ (i+j)) 0 r) 0 p
 
+/-- Apply the rightmost edge first. The true sign is +1. -/
 def runFields (q : ℝ) (μ : ℕ → ℝ) : List Bool → ℝ × List ℝ
   | [] => (0,[])
   | b::w =>
@@ -5492,6 +5677,7 @@ theorem basic_moment {K : Kernel V} (hc : ∀i j, K i j+K j i=2)
   · rw [(power_pair_parity hc (bias K) n).2]
     simp [signedMoment, show (2*n+1)%2=1 by omega]
 
+/-- A scalar entry in the Gram matrix of the Krylov vectors. -/
 theorem shifted_moment {K : Kernel V} (hc : ∀i j, K i j+K j i=2)
     (hq : 0<degreeVariance K) (i j : ℕ) :
     pair (vec K i) (vec K j) = degreeVariance K * ((-1)^i*signedMoment (moments K) (i+j)) := by
@@ -5596,6 +5782,9 @@ theorem signed_step {K : Kernel V} (hc : ∀i j, K i j+K j i=2)
   · change applyK K (fun j => a+v j) i = _
     simpa [sign] using step_formula (K:=K) v hv a i
 
+/-- For every Boolean word, the loss and coefficient list describe the genuine
+rooted transfer on this finite kernel. The Python fields have the same order
+when edges are applied from right to left. -/
 theorem fields_profile {K : Kernel V} (hc : ∀i j, K i j+K j i=2) (hq : 0<degreeVariance K)
     (w : List Bool) (i : V) :
     let (loss,p) := runFields (degreeVariance K) (moments K) w
@@ -5626,6 +5815,9 @@ theorem fields_mean {K : Kernel V} (hc : ∀i j, K i j+K j i=2) (hq : 0<degreeVa
   simp_rw [fields_profile hc hq w]
   rw [avg_add,avg_const,eval_mean_zero hc,add_zero]
 
+/-- The centered part of any rooted signed word has the energy used in the
+Gram verifier. Applying it to a word concatenated with its adjoint gives
+the squared norm of the mixed Gram column. -/
 theorem fields_energy {K : Kernel V} (hc : ∀i j, K i j+K j i=2) (hq : 0<degreeVariance K)
     (w : List Bool) :
     let p := (runFields (degreeVariance K) (moments K) w).2
@@ -5643,6 +5835,9 @@ end
 -- Project module GramSchur
 section
 
+/-! The finite Gram test, for arbitrary path words, in the original uniform
+inner product. The sole operator hypothesis is a bound on the compression to
+the orthogonal complement of the constant vector. -/
 
 namespace ChenLin.GramSchur
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
@@ -5727,6 +5922,7 @@ theorem compression_bound (K : Kernel V) (w : List Bool) (d : ℝ)
   rw [split_energy (applyWord _ _ _),mean_output K w v hv]
   linarith only [cauchy_sq (center (rooted K (adj w))) v,hd v hv]
 
+/-- Schur's determinant criterion is sufficient including a zero pivot. -/
 private theorem schur_semidefinite {A B D U : ℝ} (hA : A ≤ U) (hD : D ≤ U)
     (hdet : B^2 ≤ (U-A)*(U-D)) (x y : ℝ) :
     A*x^2+2*B*x*y+D*y^2 ≤ U*(x^2+y^2) := by
@@ -5736,6 +5932,8 @@ private theorem schur_semidefinite {A B D U : ℝ} (hA : A ≤ U) (hD : D ≤ U)
     rw [hB]; nlinarith only [mul_nonneg (sub_nonneg.mpr hD) (sq_nonneg y)]
   · exact ChenLin.ShortGram.schur hl hdet x y
 
+/-- A scalar certificate for the mean, the mixed Gram entry and the centered
+compression implies the full all-input norm bound. -/
 theorem word_schur (K : Kernel V) (w : List Bool) (d U : ℝ)
     (hd : ∀ v, avg v=0 → energy (center (applyWord K w v)) ≤ d*energy v)
     (hA : density K (adj w++w) ≤ U)
@@ -5761,6 +5959,8 @@ theorem word_schur (K : Kernel V) (w : List Bool) (d U : ℝ)
   change _ ≤ U*(m^2 + energy v)
   linarith only [hcross,hrest,hh]
 
+/-- Exact variables tested by the finite moment program. The normalized
+quantity hL gives the pivot-to-variance ratio. -/
 theorem word_schur_of_fields {K : Kernel V} (hc : ∀i j,K i j+K j i=2)
     (hq : 0<degreeVariance K) (w : List Bool) (d U hL : ℝ)
     (hd : ∀ v, avg v=0 → energy (center (applyWord K w v)) ≤ d*energy v)
@@ -5794,6 +5994,9 @@ end
 -- Project module GramCompression
 section
 
+/-! The centered compression of a transfer power is a power of the skew block
+plus a finite sum of rank-one kernels. The vectors in both factors of each
+summand are evaluated by the previously verified moment recurrence. -/
 
 namespace ChenLin.GramCompression
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
@@ -5851,6 +6054,7 @@ theorem center_apply {K : Kernel V} (hc : ∀i j,K i j+K j i=2) (u : V → ℝ) 
   change applyK K u i-avg (applyK K u)=_
   rw [h,avg_add,avg_const,hz]; ring
 
+/-- The complete finite-rank identity on the centered subspace. -/
 theorem compression_identity {K : Kernel V} (hc : ∀i j,K i j+K j i=2) (n : ℕ)
     (u : V → ℝ) (hu : avg u=0) :
     center (applyWord K (List.replicate n true) u) = fun i =>
@@ -5890,6 +6094,7 @@ def corrGram (q : ℝ) (μ : ℕ → ℝ) (n : ℕ) :=
     ((-1:ℝ)^j*signedMoment μ (j+i)) *
       gram μ (rowCoeffs q μ (n-j)) (rowCoeffs q μ (n-i))
 
+/-- Squared Hilbert--Schmidt norm of the correction. -/
 theorem correction_hs {K : Kernel V} (hc : ∀i j,K i j+K j i=2) (hq : 0<degreeVariance K)
     (n : ℕ) : hs (corr K (n+1)) (corr K (n+1)) =
       (degreeVariance K)^2*corrGram (degreeVariance K) (moments K) n := by
@@ -5899,6 +6104,8 @@ theorem correction_hs {K : Kernel V} (hc : ∀i j,K i j+K j i=2) (hq : 0<degreeV
   apply Finset.sum_congr rfl; intro i hi
   apply Finset.sum_congr rfl; intro j hj; ring
 
+/-- The kernel of B^(n+1). Starting at the first power avoids normalizing
+the diagonal identity matrix. -/
 def kernelPower (K : Kernel V) (n : ℕ) (i j : V) :=
   powerVector (block K) (fun x => block K x j) n i
 
@@ -5963,12 +6170,15 @@ def mixedTrace (q : ℝ) (μ : ℕ → ℝ) (n : ℕ) :=
   ∑ i ∈ Finset.range (n+1), series (fun j => (-1:ℝ)^i*signedMoment μ (i+j))
     (n+1) (rowCoeffs q μ (n-i))
 
+/-- Exact signed mixed trace entering the Frobenius bound. -/
 theorem correction_trace {K : Kernel V} (hc : ∀i j,K i j+K j i=2) (hq : 0<degreeVariance K)
     (n : ℕ) : hs (kernelPower K n) (corr K (n+1)) =
       degreeVariance K * mixedTrace (degreeVariance K) (moments K) n := by
   simp only [corr,hs_sum_right,hs_outer,kernelPower_apply,row_eq hc hq,power_eval,Nat.zero_add,
     eval_pair_right,shifted_moment hc hq,series_scale,mixedTrace,Finset.mul_sum]
 
+/-- Centered compression bounded by its Frobenius norm, retaining the exact
+mixed trace with the skew power. -/
 theorem compression_hs_bound {K : Kernel V} (hc : ∀i j,K i j+K j i=2)
     (hr : ∀i j,K i j ∈ Set.Icc 0 2) (hq : 0<degreeVariance K)
     {β : ℝ} (hb : 0≤β) (hB : CenteredBound K β) (n : ℕ) (v : V → ℝ) (hv : avg v=0) :
@@ -5998,6 +6208,8 @@ private theorem rms_bound_of_energy {v u : V → ℝ} {d : ℝ} (hd : 0≤d)
   have hsq : rms v^2 ≤ (Real.sqrt d*rms u)^2 := by rw [rms_sq,he]; exact h
   exact le_of_sq_le_sq hsq (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
 
+/-- Operator-norm variant, using the exact Frobenius norm of the finite-rank
+correction and the spectral radius for the bare skew power. -/
 theorem compression_op_bound {K : Kernel V} (hc : ∀i j,K i j+K j i=2)
     (hq : 0<degreeVariance K) {β : ℝ} (hb : 0≤β) (hB : CenteredBound K β)
     (n : ℕ) (v : V → ℝ) (hv : avg v=0) :
@@ -6035,6 +6247,7 @@ end
 -- Project module LongBlockTransfer
 section
 
+/-! Geometric bound for long directed transfer blocks on a finite host. -/
 namespace ChenLin.LongBlock
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
   ChenLin.ShortBlock ChenLin.GramSchur ChenLin.GramCompression ChenLin.SpectralChannels
@@ -6064,6 +6277,8 @@ theorem switched_variance {K : Kernel V} (hc : ∀ i j, K i j+K j i=2) (b : Bool
   · exact transpose_variance hc
   · rfl
 
+/-- The scalar channels bound the centered endpoint in either orientation,
+with the same mass and variance. -/
 theorem endpoint {K : Kernel V} (hc : ∀ i j, K i j+K j i=2)
     (hr : ∀ i j, K i j ∈ Set.Icc 0 2) (hq : degreeVariance K ≤ 1/4)
     (b : Bool) (n : ℕ) (long : Bool) (hlen : long=true → 4≤n) (H : ℝ) (hH : 0≤H)
@@ -6096,6 +6311,8 @@ private theorem rms_block {K : Kernel V} (hc : ∀ i j, K i j+K j i=2)
   rw [mul_pow,rms_sq,rms_sq]
   exact (centered_min hc hr u hu).trans (mul_le_mul_of_nonneg_right hcap (energy_nonneg u))
 
+/-- The finite geometric convolution solves the one-step estimate exactly.
+For n=0 the segment has length one and the correction sum is empty. -/
 theorem compression_geometric {K : Kernel V} (hc : ∀ i j, K i j+K j i=2)
     (hr : ∀ i j, K i j ∈ Set.Icc 0 2) (R ρ H : ℝ) (hρ : 0≤ρ) (hR : ρ<R)
     (hcap : min ShortGram.a (1/2-degreeVariance K) ≤ ρ^2)
@@ -6145,6 +6362,8 @@ theorem compression_geometric {K : Kernel V} (hc : ∀ i j, K i j+K j i=2)
       linear_combination H*R^n*rms u*hs
     rw [hx,← hD]; ring
 
+/-- The square of the symmetric 2 by 2 comparison matrix has operator
+norm at most L² when the scalar Schur certificate for L holds. -/
 theorem matrix_norm {z D L : ℝ} (hD0 : 0≤D) (h1 : 1≤L) (hD : D≤L)
     (hdet : z^2 ≤ (L-1)*(L-D)) (x y : ℝ) :
     (x+z*y)^2+(z*x+D*y)^2 ≤ L^2*(x^2+y^2) := by
@@ -6170,12 +6389,16 @@ theorem matrix_norm {z D L : ℝ} (hD0 : 0≤D) (h1 : 1≤L) (hD : D≤L)
   · have hu := ShortGram.schur hlt hh x y
     nlinarith only [hu]
 
+/-- For the endpoint column the positive semidefinite enlargement saves one
+power of the tested Schur bound. -/
 theorem endpoint_matrix {z D L : ℝ} (hz : z^2≤D) (h1 : 1≤L)
     (hdet : z^2≤(L-1)*(L-D)) : 1+z^2 ≤ L := by
   by_contra! hf
   have h := mul_le_mul_of_nonneg_left (show L-D≤1 by linarith) (sub_nonneg.mpr h1)
   linarith
 
+/-- A two-coordinate Schur certificate bounds the all-input transfer on an
+arbitrary word. Each input coordinate is measured using the uniform norm. -/
 theorem comparison (K : Kernel V) (w : List Bool) (s z D L : ℝ) (hs : 0≤ s)
     (hD0 : 0≤D) (h1 : 1≤L) (hD : D≤L) (hdet : z^2≤(L-1)*(L-D))
     (hm : |avg (rooted K w)|≤ s)
@@ -6230,11 +6453,15 @@ private theorem cutoff {ρ R A D : ℝ} (hρ : 0≤ρ) (hR : ρ<R) (k n : ℕ) (
   have hx : R^n*(ρ^n/R^n)=ρ^n := by field_simp
   rwa [mul_add,← mul_assoc,hx,mul_comm (R^n) A] at hscaled
 
+/-- A numerical envelope can use either the length-four cancellation or the
+ordinary channel bound for the two off-diagonal entries. -/
 def envelope (q H : ℝ) (long : Bool) : Prop :=
   ∀ y ∈ Set.Icc 0 (min ShortGram.a (1/2-q)),
     let g := MassRatios.lowerRatio q
     (1+y/g^2)/g^2*(if long then 1-y+y^2/g^2 else 1)^2 ≤ H^2
 
+/-- All finite-kernel long-block and endpoint bounds from a single scalar
+certificate. The cutoff k and index n refer to lengths k+1 and n+1. -/
 theorem long_blocks {K : Kernel V} (hc : ∀ i j, K i j+K j i=2)
     (hr : ∀ i j, K i j ∈ Set.Icc 0 2) (hq : degreeVariance K ≤ 1/4)
     (R ρ H J D L : ℝ) (k : ℕ) (long : Bool) (hlen : long=true → 4≤k+1)
@@ -6296,6 +6523,7 @@ theorem long_blocks {K : Kernel V} (hc : ∀ i j, K i j+K j i=2)
     change (avg p)^2+energy (center p) ≤ _
     nlinarith only [hm2,e,mul_le_mul_of_nonneg_left h1c (sq_nonneg (R^n))]
 
+/-- It suffices to compare the length-dependent power laws at the cutoff. -/
 theorem propagate_rates {R S L P : ℝ} (hR : 0≤R) (hS : 0<S) (hrs : R≤S)
     (k n : ℕ) (hkn : k≤n) (hcut : R^k*L ≤ S^((k:ℝ)+1-P)) :
     R^n*L ≤ S^((n:ℝ)+1-P) ∧
@@ -6322,6 +6550,8 @@ theorem propagate_rates {R S L P : ℝ} (hR : 0≤R) (hS : 0<S) (hrs : R≤S)
       congr 1; ring
 
 omit [Nonempty V] in
+/-- Convert a cutoff certificate to the exact ordinary and endpoint exponents
+used for concatenating homogeneous segments. -/
 theorem exact_rates (K : Kernel V) (b : Bool) (k n : ℕ) (hkn : k≤n)
     {R S L P : ℝ} (hR : 0≤R) (hS : 0<S) (hrs : R≤S)
     (hcut : R^k*L ≤ S^((k:ℝ)+1-P))
@@ -6340,6 +6570,7 @@ end
 -- Project module LongChannelBoxes
 section
 
+/-! Sound rational enclosures for the low-variance long-block comparison. -/
 namespace ChenLin.LongBoxes
 open ChenLin.MassRatios ChenLin.LongBlock
 noncomputable section
@@ -6359,6 +6590,8 @@ private theorem slice (h y : ℝ) (_hh : 0≤h) (n : ℕ) (hn : 0<n)
       obtain ⟨i,hi,hi'⟩ := ih hn0 (le_of_not_ge ht)
       exact ⟨⟨i.val,by omega⟩,hi,hi'⟩
 
+/-- A rational lower enclosure of the square root at the upper q endpoint
+provides a common lower enclosure for g(q). -/
 theorem ratio_floor {q hi t : ℝ} (hq : q≤hi) (ht : t^2≤1-4*hi) :
     (1+t)/2 ≤ lowerRatio q := by
   have hd : 0≤1-4*q := by linarith only [sq_nonneg t,ht,hq]
@@ -6382,6 +6615,8 @@ theorem ordinary_box {q g b H : ℝ} (hg : 0<g) (hgq : g≤lowerRatio q)
   simpa only [Bool.false_eq_true,↓reduceIte,one_pow,mul_one] using
     (ordinary hg hgq hy.1 (hy.2.trans hb)).trans hH
 
+/-- A finite partition of the squared frequency interval. All tests in
+hboxes are rational when the box endpoints and H are rational. -/
 theorem sliced_box {q g h H : ℝ} (hg : 0<g) (hgq : g≤lowerRatio q)
     (_hh : 0≤h) (n : ℕ) (hn : 0<n) (hb : min ShortGram.a (1/2-q)≤(n:ℝ)*h)
     (hboxes : ∀ i : Fin n,
@@ -6403,6 +6638,8 @@ theorem sliced_box {q g h H : ℝ} (hg : 0<g) (hgq : g≤lowerRatio q)
     linarith
   exact (mul_le_mul he (pow_le_pow_left₀ hA hB 2) (sq_nonneg _) (by positivity)).trans (hboxes i)
 
+/-- The ordinary alternative can be used for the tightened envelope because
+the alternating-channel factor lies in the unit interval on the true support. -/
 theorem ordinary_to_long {q H : ℝ} (hq : q≤1/4) (h : envelope q H false) : envelope q H true := by
   intro y hy
   let g := lowerRatio q
@@ -6426,6 +6663,7 @@ theorem ordinary_to_long {q H : ℝ} (hq : q≤1/4) (h : envelope q H false) : e
   have hu0 : 0≤(1+y/g^2)/g^2 := div_nonneg (by linarith only [div_nonneg hy.1 (sq_nonneg g)]) (sq_nonneg g)
   exact (mul_le_of_le_one_right hu0 (by simpa using pow_le_pow_left₀ hA hB 2)).trans hu
 
+/-- The linear-in-q Schur test supports the near-zero boxes, including q=0. -/
 theorem scaled_schur {q lo Z D e : ℝ} (hq : 0≤q) (hlo : lo≤q)
     (he : 0≤e) (hdet : Z≤e*(1+lo*e-D)) (hD : D≤1+lo*e) :
     1≤1+q*e ∧ D≤1+q*e ∧ q*Z≤(1+q*e-1)*(1+q*e-D) := by
@@ -6435,6 +6673,7 @@ theorem scaled_schur {q lo Z D e : ℝ} (hq : 0≤q) (hlo : lo≤q)
     1+lo*e-D≤1+q*e-D) he)
   nlinarith only [mul_le_mul_of_nonneg_left htest hq]
 
+/-- The box maxima required by the sharpened finite-host certificate. -/
 def ordinarySq (g b : ℝ) := (1+b/g^2)/g^2
 def longSq (g b : ℝ) := min (ordinarySq g b)
   (max 1 (LongBoxInequalities.channelShape (g^2) b)/g^2)
@@ -6487,6 +6726,8 @@ private theorem interpolation {A B ρ t T : ℝ} (hAB : A≤B)
     have h2 := mul_le_mul_of_nonneg_left (le_max_left (ρ-B) 0) ht0
     nlinarith only [h1,h2,ht]
 
+/-- The geometric interpolation and the three Schur conditions hold for each
+real q and R in the supplied rational parameter box. -/
 theorem parameters {q lo hi R r ρ H Z D gain : ℝ}
     (hq : 0≤q) (hlq : lo≤q) (hqh : q≤hi)
     (hρ : 0≤ρ) (hr : ρ<r) (hrR : r≤R) (hH : 0≤H) (hZ : 0≤Z)
@@ -6515,6 +6756,9 @@ theorem support_box {q lo : ℝ} (hlq : lo≤q) :
   · exact (min_le_left ..).trans (by linarith only [ShortGram.a_bounds.2] : ShortGram.a≤0.637^2)
   · exact (min_le_right ..).trans (by linarith)
 
+/-- All uses of a rational row in the finite-kernel comparison. The
+geometric mean bound and the exponent comparison are the two rate inputs.
+The remaining inequalities are evaluated at the rational row endpoints. -/
 theorem finite_box {V : Type*} [Fintype V] [Nonempty V] {K : PurePath.Kernel V}
     (hc : ∀ i j,K i j+K j i=2) (hrange : ∀ i j,K i j∈Set.Icc 0 2)
     (q : ℝ) (hqeq : q=SegmentLower.degreeVariance K) (hq : q≤1/4)
@@ -6555,6 +6799,8 @@ end
 -- Project module LongRowTransfer
 section
 
+/-! Each verified rational row implies the long-segment estimate for
+all finite hosts whose variance lies in the closed interval of that row. -/
 namespace ChenLin.LongRowTransfer
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
 open ChenLin.GeometricMajorant ChenLin.LongBoxRates ChenLin.ShortGram
@@ -6628,6 +6874,7 @@ end
 -- Project module LongBoxData
 section
 
+/-! Generated rational long-segment witnesses. -/
 namespace ChenLin.LongBoxTable
 
 def rows : List Row := [
@@ -6678,6 +6925,7 @@ end
 -- Project module LongBoxTable
 section
 
+/-! Kernel-checked arithmetic and complete real-parameter coverage by 39 rows. -/
 namespace ChenLin.LongBoxTable
 
 def chain (lo hi : ℚ) : List Row → Bool
@@ -6722,6 +6970,8 @@ end
 -- Project module GramMomentDomain
 section
 
+/-! Moment coordinates and the range of their successive ratios. This
+justifies the one- and two-parameter box subdivision used for finite words. -/
 namespace ChenLin.GramMomentDomain
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
   ChenLin.ShortBlock ChenLin.GramMoments ChenLin.GramCompression
@@ -6757,6 +7007,7 @@ theorem moment_logconvex {K : Kernel V} (hc : ∀i j,K i j+K j i=2) (hq : 0<degr
   rw [div_pow,div_mul_div_comm,← sq]
   exact div_le_div_of_nonneg_right h (sq_nonneg _)
 
+/-- The denominator may vanish, so the zero pivot is included. -/
 private theorem propagate {M : ℕ → ℝ} {β r : ℝ} (hp : ∀ n,0≤M n)
     (hu : ∀ n,M (n+1)≤β*M n) (hl : ∀n,M (n+1)^2≤M n*M (n+2))
     (t : ℕ) (h : r*M t≤M (t+1)) (k : ℕ) :
@@ -6782,6 +7033,8 @@ private theorem lerp_exists {a b c : ℝ} (hlo : a≤c) (hhi : c≤b) :
       (div_le_one (sub_pos.mpr hl)).2 (by linarith)⟩,?_⟩
     field_simp [(sub_pos.mpr hl).ne']; ring
 
+/-- The first ratio `μ` lies in [0,β] and the second ratio `η` in [μ,β].
+All later ratios remain between η and β, including vanishing moments. -/
 theorem moment_domain {K : Kernel V} (hc : ∀i j,K i j+K j i=2) (hq : 0<degreeVariance K)
     {β : ℝ} (hB : CenteredBound K β) :
     ∃ z₁ ∈ Set.Icc (0:ℝ) 1, ∃ z₂ ∈ Set.Icc (0:ℝ) 1,
@@ -6836,6 +7089,8 @@ end
 -- Project module RationalBox
 section
 
+/-! Closed rational intervals with a kernel-checkable expression evaluator.
+A successful evaluation bounds every real point in the input boxes. -/
 namespace ChenLin.RationalBox
 
 structure Box where
@@ -6949,6 +7204,8 @@ end
 -- Project module TripleContraction
 section
 
+/-! Every finite tournament kernel has contractive third transfer power.
+Eight closed rational cells and five independent upper moment bounds suffice. -/
 
 namespace ChenLin.TripleContraction
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
@@ -7141,6 +7398,7 @@ theorem forward_three {K : Kernel V} (hc : ∀i j,K i j+K j i=2)
     exact ⟨sub_nonneg.mp hD,hLo,sub_nonneg.mp hDe⟩) u
   simpa using h
 
+/-- All finite hosts, both orientations, with no variance cutoff. -/
 theorem three_contraction {K : Kernel V} (hc : ∀i j,K i j+K j i=2)
     (hr : ∀i j,K i j ∈ Set.Icc 0 2) (b : Bool) (u : V → ℝ) :
     rms (applyWord K (List.replicate 3 b) u) ≤ rms u := by
@@ -7170,6 +7428,9 @@ end
 -- Project module HighShortTransfer
 section
 
+/-! First and second powers of a normalized tournament transfer. The second
+power has Hilbert--Schmidt norm squared exactly one plus that of the squared
+skew part. This avoids a subdivision of the high-variance regime. -/
 namespace ChenLin.HighShort
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
   ChenLin.ShortBlock ChenLin.ShortGram ChenLin.CenteredEnergy ChenLin.GramSchur
@@ -7382,6 +7643,8 @@ private theorem endpoint_of_energy {v : V → ℝ} {C e : ℝ}
   rw [rms_sq,←Real.rpow_two,←Real.rpow_mul (by norm_num : (0:ℝ)≤0.87),mul_comm e]
   exact hu.trans hC
 
+/-- Both orientations, both short lengths, and the stronger endpoint
+estimates at the fixed high-variance rate. -/
 theorem high_short {K : Kernel V} (hc : ∀ i j,K i j+K j i=2)
     (hr : ∀ i j,K i j∈Set.Icc 0 2) (b : Bool) (n : ℕ) (hn : n=1 ∨ n=2) :
     (∀ f : V → ℝ, rms (applyWord K (List.replicate n b) f) ≤
@@ -7416,6 +7679,8 @@ end
 -- Project module ThresholdAssembly
 section
 
+/-! Assembly for the exact finite-tournament liminf. Every remaining
+short-segment obligation comes with its length and variance interval. -/
 namespace ChenLin.ThresholdAssembly
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
 open ChenLin.ShortGram ChenLin.LongBoxRates ChenLin.LongRowTransfer ChenLin.LongBoxTable
@@ -7461,6 +7726,8 @@ theorem low_row_or_short {K : Kernel V} (hc : ∀ i j, K i j+K j i=2)
     simpa using row_bound r.real hb hc hr ⟨hl,hu⟩ b m hn u
   · exact Or.inr (in_short_band hb hl h4 (by exact lt_of_not_ge hn))
 
+/-- Every length at least ten already satisfies the correct rate, for every
+finite kernel. No short-segment certificate is used in this conclusion. -/
 theorem all_long {K : Kernel V} (hc : ∀ i j, K i j+K j i=2)
     (hr : ∀ i j, K i j ∈ Set.Icc 0 2) (n : ℕ) (hn : 10≤n) :
     segment K (hostRate (degreeVariance K)) n := by
@@ -7531,6 +7798,8 @@ end
 -- Project module DyadicBox
 section
 
+/-! Outward-rounded integer interval arithmetic at the scale of the original
+certificate. All membership and comparison lemmas have real conclusions. -/
 namespace ChenLin.DyadicBox
 def S : ℤ := 68719476736
 theorem Spos : 0<(S:ℝ) := by norm_num [S]
@@ -7639,6 +7908,9 @@ end
 -- Project module GramInterval
 section
 
+/-! Fixed-point interpretation of the signed-word, Gram, and Frobenius
+recurrences. All computations are over integers, and every bound transfers to
+the corresponding real quantity for every host represented by the input. -/
 namespace ChenLin.GramInterval
 open ChenLin.DyadicBox ChenLin.GramMoments ChenLin.GramCompression
 
@@ -7738,6 +8010,9 @@ end
 -- Project module GramTraceTest
 section
 
+/-! A one-row test using the norm of the constant column and an upper bound
+for the restriction to its orthogonal complement. It bypasses the mixed Gram
+column for the finite lengths above three. -/
 
 namespace ChenLin.GramTraceTest
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
@@ -7775,6 +8050,8 @@ theorem column_sum_bound (K : Kernel V) (w : List Bool) (D : ℝ) (hD : 0≤D)
   rw [split_energy f]
   exact (by simpa only [z,energy_one_output] using htotal')
 
+/-- The genuine squared operator norm is bounded by a real polynomial of
+the path moments and one centered spectral bound. -/
 theorem trace_estimate {K : Kernel V} (hc : ∀i j,K i j+K j i=2)
     (hr : ∀i j,K i j∈Set.Icc 0 2) (hq : 0<degreeVariance K)
     {β : ℝ} (hb : 0≤β) (hB : CenteredBound K β) (n : ℕ) (u : V → ℝ) :
@@ -7783,9 +8060,10 @@ theorem trace_estimate {K : Kernel V} (hc : ∀i j,K i j+K j i=2)
     let fwd := List.replicate (n+1) true
     let back := List.replicate (n+1) false
     let p := (runFields q M back).2
-    let l := (runFields q M (back++fwd)).1
+    let (l,pf) := runFields q M fwd
     energy (applyWord K fwd u) ≤
-      ((1-q*l)+q*gram M p p+(β^n*(1-2*q)+2*q*mixedTrace q M n+q^2*corrGram q M n))*energy u := by
+      ((1-q*l)^2+q*gram M pf pf+q*gram M p p+
+        (β^n*(1-2*q)+2*q*mixedTrace q M n+q^2*corrGram q M n))*energy u := by
   let q := degreeVariance K
   let M := moments K
   let fwd := List.replicate (n+1) true
@@ -7802,40 +8080,49 @@ theorem trace_estimate {K : Kernel V} (hc : ∀i j,K i j+K j i=2)
   have hback : adj fwd=back := by simp [adj,fwd,back]
   have hE : energy (center (rooted K back)) = q*gram M (runFields q M back).2 (runFields q M back).2 :=
     fields_energy hc hq back
+  have hf : density K (back++fwd) =
+      (1-q*(runFields q M fwd).1)^2+
+        q*gram M (runFields q M fwd).2 (runFields q M fwd).2 := by
+    rw [← hback,← energy_one_output,split_energy]
+    change (density K fwd)^2+energy (fun i=>rooted K fwd i-density K fwd)=_
+    rw [fields_energy hc hq,fields_mean hc hq]
   dsimp only [D] at h
-  rw [hback,hE,fields_mean hc hq] at h
+  rw [hback,hE,hf] at h
   dsimp only
-  change energy (applyWord K fwd u) ≤ ((1-q*_)+q*_+d)*energy u
+  change energy (applyWord K fwd u) ≤ ((1-q*_)^2+q*_+q*_+d)*energy u
   apply h.trans_eq
   dsimp only [q,M]; ring
 
 end
 
 def estimateI (Q B : I) (M : ℕ → I) (n : ℕ) : I :=
-  let back := List.replicate (n+1) false
   let front := List.replicate (n+1) true
   let rows := fun k => (fieldsI Q M (List.replicate k false)).2
   let p := rows (n+1)
-  let l := (fieldsI Q M (back++front)).1
-  (1-Q*l)+Q*gramI M p p + (B^n*(1-2*Q)+2*Q*traceI M rows n+square Q*corrI M rows n)
+  let (l,pf) := fieldsI Q M front
+  square (1-Q*l)+Q*gramI M pf pf+Q*gramI M p p +
+    (B^n*(1-2*Q)+2*Q*traceI M rows n+square Q*corrI M rows n)
 
 theorem estimate_has {Q B : I} {M : ℕ→I} {q β : ℝ} {μ : ℕ→ℝ}
     (hQ : Q.Has q) (hB : B.Has β) (hM : ∀i,(M i).Has (μ i)) (n : ℕ) :
     let back := List.replicate (n+1) false
     let front := List.replicate (n+1) true
     let p := (runFields q μ back).2
-    let l := (runFields q μ (back++front)).1
+    let (l,pf) := runFields q μ front
     (estimateI Q B M n).Has
-      ((1-q*l)+q*gram μ p p+(β^n*(1-2*q)+2*q*mixedTrace q μ n+q^2*corrGram q μ n)) := by
+      ((1-q*l)^2+q*gram μ pf pf+q*gram μ p p+
+        (β^n*(1-2*q)+2*q*mixedTrace q μ n+q^2*corrGram q μ n)) := by
   let rows := fun k => (fieldsI Q M (List.replicate k false)).2
   have hr (k : ℕ) : Rel (rows k) (rowCoeffs q μ k) := (fields_has hQ hM _).2
   have htwo : (2:I).Has 2 := by change (integer 2).Has 2; simpa only [Int.cast_ofNat] using integer_has 2
-  exact add_has (add_has (sub_has one_has (mul_has hQ (fields_has hQ hM _).1))
-    (mul_has hQ (gram_has hM (hr _) (hr _))))
+  have hfront := fields_has hQ hM (List.replicate (n+1) true)
+  exact add_has (add_has (add_has (square_has (sub_has one_has (mul_has hQ hfront.1)))
+    (mul_has hQ (gram_has hM hfront.2 hfront.2))) (mul_has hQ (gram_has hM (hr _) (hr _))))
     (add_has (add_has (mul_has (pow_has hB n) (sub_has one_has (mul_has htwo hQ)))
       (mul_has (mul_has htwo hQ) (trace_has hM hr n))) (mul_has (square_has hQ) (corr_has hM hr n)))
 
 end ChenLin.GramTraceTest
+
 
 
 end
@@ -7843,6 +8130,9 @@ end
 -- Project module GramRate
 section
 
+/-! Polynomial lower approximation to the target squared norm. Only a cubic
+inequality is needed for the fractional exponent; all evaluated quantities
+in the certificate are rational. -/
 namespace ChenLin.GramRate
 open ChenLin.ShortGram ChenLin.DyadicBox
 
@@ -8094,6 +8384,8 @@ end
 -- Project module GramFiniteCore
 section
 
+/-! Interpretation of the ten subdivision trees for both orientations of
+a real finite tournament kernel. -/
 namespace ChenLin.GramFinite
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
   ChenLin.ShortBlock ChenLin.GramRate ChenLin.GramCells
@@ -8188,37 +8480,18 @@ end
 -- Project module GramDataLow4
 section
 
+/-! Generated by build_short_gram_cells.py. Lean verifies every prescribed
+leaf using outward-rounded integer interval arithmetic. -/
 namespace ChenLin.GramDataLow4
 open ChenLin.GramCells Tree
 
-private def tree0 : Tree := (q e e)
+def table : Tree := (q (z (q e e) (q (z e e) e)) (z e (q e e)))
+
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 50000 in
-private theorem ok0 : verify false 3 tree0 ⟨⟨8170745783,11988112716⟩,⟨0,34359738368⟩,⟨0,68719476736⟩⟩=true := by
+theorem checked :
+    verify false 3 table (root (1189/10000) (23/100))=true := by
   decide +kernel
-
-private def tree1 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify false 3 tree1 ⟨⟨8170745783,11988112716⟩,⟨34359738368,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree2 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok2 : verify false 3 tree2 ⟨⟨11988112716,15805479650⟩,⟨0,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (q (z tree0 tree1) tree2)
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify false 3 table (root (1189/10000) (23/100))=true := by
-  rw [show root (1189/10000) (23/100)=⟨⟨8170745783,15805479650⟩,⟨0,68719476736⟩,⟨0,68719476736⟩⟩ by decide +kernel]
-  unfold table
-  exact (verify_q (verify_z ok0 ok1) ok2)
 
 end ChenLin.GramDataLow4
 end
@@ -8226,49 +8499,18 @@ end
 -- Project module GramDataLow5
 section
 
+/-! Generated by build_short_gram_cells.py. Lean verifies every prescribed
+leaf using outward-rounded integer interval arithmetic. -/
 namespace ChenLin.GramDataLow5
 open ChenLin.GramCells Tree
 
-private def tree0 : Tree := (q (z e e) (z e e))
+def table : Tree := (q (z (q e e) (q (z e (q e e)) (z e e))) (z e (q e e)))
+
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 50000 in
-private theorem ok0 : verify false 4 tree0 ⟨⟨9002251452,12403865551⟩,⟨0,34359738368⟩,⟨0,68719476736⟩⟩=true := by
+theorem checked :
+    verify false 4 table (root (131/1000) (23/100))=true := by
   decide +kernel
-
-private def tree1 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify false 4 tree1 ⟨⟨9002251452,10703058501⟩,⟨34359738368,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree2 : Tree := (z e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok2 : verify false 4 tree2 ⟨⟨10703058501,12403865551⟩,⟨34359738368,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree3 : Tree := (q (z e e) e)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok3 : verify false 4 tree3 ⟨⟨12403865551,15805479650⟩,⟨0,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree4 : Tree := (q (z e (q e e)) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok4 : verify false 4 tree4 ⟨⟨12403865551,15805479650⟩,⟨34359738368,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (q (z tree0 (q tree1 tree2)) (z tree3 tree4))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify false 4 table (root (131/1000) (23/100))=true := by
-  rw [show root (131/1000) (23/100)=⟨⟨9002251452,15805479650⟩,⟨0,68719476736⟩,⟨0,68719476736⟩⟩ by decide +kernel]
-  unfold table
-  exact (verify_q (verify_z ok0 (verify_q ok1 ok2)) (verify_z ok3 ok4))
 
 end ChenLin.GramDataLow5
 end
@@ -8276,91 +8518,18 @@ end
 -- Project module GramDataLow6
 section
 
+/-! Generated by build_short_gram_cells.py. Lean verifies every prescribed
+leaf using outward-rounded integer interval arithmetic. -/
 namespace ChenLin.GramDataLow6
 open ChenLin.GramCells Tree
 
-private def tree0 : Tree := (z e (q e e))
+def table : Tree := (q (z (q e e) (q (z e (q e e)) (z e (q e e)))) (z e (q (z e e) (z e e))))
+
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 50000 in
-private theorem ok0 : verify false 5 tree0 ⟨⟨9959742828,11421177033⟩,⟨0,34359738368⟩,⟨0,68719476736⟩⟩=true := by
+theorem checked :
+    verify false 5 table (root (1087/7500) (23/100))=true := by
   decide +kernel
-
-private def tree1 : Tree := (z e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify false 5 tree1 ⟨⟨11421177033,12882611239⟩,⟨0,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree2 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok2 : verify false 5 tree2 ⟨⟨9959742828,11421177033⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree3 : Tree := (q (z e (q e e)) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok3 : verify false 5 tree3 ⟨⟨9959742828,11421177033⟩,⟨51539607552,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree4 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok4 : verify false 5 tree4 ⟨⟨11421177033,12882611239⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree5 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok5 : verify false 5 tree5 ⟨⟨11421177033,12882611239⟩,⟨51539607552,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree6 : Tree := (z e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok6 : verify false 5 tree6 ⟨⟨12882611239,14344045444⟩,⟨0,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree7 : Tree := (z e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok7 : verify false 5 tree7 ⟨⟨14344045444,15805479650⟩,⟨0,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree8 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok8 : verify false 5 tree8 ⟨⟨12882611239,14344045444⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree9 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok9 : verify false 5 tree9 ⟨⟨12882611239,14344045444⟩,⟨51539607552,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree10 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok10 : verify false 5 tree10 ⟨⟨14344045444,15805479650⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree11 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok11 : verify false 5 tree11 ⟨⟨14344045444,15805479650⟩,⟨51539607552,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (q (z (q tree0 tree1) (q (z tree2 tree3) (z tree4 tree5))) (z (q tree6 tree7) (q (z tree8 tree9) (z tree10 tree11))))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify false 5 table (root (1087/7500) (23/100))=true := by
-  rw [show root (1087/7500) (23/100)=⟨⟨9959742828,15805479650⟩,⟨0,68719476736⟩,⟨0,68719476736⟩⟩ by decide +kernel]
-  unfold table
-  exact (verify_q (verify_z (verify_q ok0 ok1) (verify_q (verify_z ok2 ok3) (verify_z ok4 ok5))) (verify_z (verify_q ok6 ok7) (verify_q (verify_z ok8 ok9) (verify_z ok10 ok11))))
 
 end ChenLin.GramDataLow6
 end
@@ -8368,205 +8537,18 @@ end
 -- Project module GramDataLow7
 section
 
+/-! Generated by build_short_gram_cells.py. Lean verifies every prescribed
+leaf using outward-rounded integer interval arithmetic. -/
 namespace ChenLin.GramDataLow7
 open ChenLin.GramCells Tree
 
-private def tree0 : Tree := (q e e)
+def table : Tree := (q (z (q e e) (q (z e (q e e)) (z e (q e e)))) (z e (q (z e e) (z e e))))
+
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 50000 in
-private theorem ok0 : verify false 6 tree0 ⟨⟨11169205618,12328274126⟩,⟨0,17179869184⟩,⟨0,68719476736⟩⟩=true := by
+theorem checked :
+    verify false 6 table (root (1219/7500) (23/100))=true := by
   decide +kernel
-
-private def tree1 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify false 6 tree1 ⟨⟨11169205618,12328274126⟩,⟨17179869184,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree2 : Tree := (q e e)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok2 : verify false 6 tree2 ⟨⟨12328274126,13487342634⟩,⟨0,17179869184⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree3 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok3 : verify false 6 tree3 ⟨⟨12328274126,13487342634⟩,⟨17179869184,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree4 : Tree := (q e e)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok4 : verify false 6 tree4 ⟨⟨13487342634,14646411142⟩,⟨0,17179869184⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree5 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok5 : verify false 6 tree5 ⟨⟨13487342634,14646411142⟩,⟨17179869184,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree6 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok6 : verify false 6 tree6 ⟨⟨14646411142,15805479650⟩,⟨0,17179869184⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree7 : Tree := (z e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok7 : verify false 6 tree7 ⟨⟨14646411142,15225945396⟩,⟨17179869184,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree8 : Tree := (z e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok8 : verify false 6 tree8 ⟨⟨15225945396,15805479650⟩,⟨17179869184,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree9 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok9 : verify false 6 tree9 ⟨⟨11169205618,11748739872⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree10 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok10 : verify false 6 tree10 ⟨⟨11748739872,12328274126⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree11 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok11 : verify false 6 tree11 ⟨⟨12328274126,12907808380⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree12 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok12 : verify false 6 tree12 ⟨⟨12907808380,13487342634⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree13 : Tree := (q (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok13 : verify false 6 tree13 ⟨⟨11169205618,12328274126⟩,⟨51539607552,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree14 : Tree := (z e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok14 : verify false 6 tree14 ⟨⟨11169205618,11748739872⟩,⟨60129542144,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree15 : Tree := (z e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok15 : verify false 6 tree15 ⟨⟨11748739872,12328274126⟩,⟨60129542144,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree16 : Tree := (q (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok16 : verify false 6 tree16 ⟨⟨12328274126,13487342634⟩,⟨51539607552,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree17 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok17 : verify false 6 tree17 ⟨⟨12328274126,12907808380⟩,⟨60129542144,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree18 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok18 : verify false 6 tree18 ⟨⟨12907808380,13487342634⟩,⟨60129542144,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree19 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok19 : verify false 6 tree19 ⟨⟨13487342634,14066876888⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree20 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok20 : verify false 6 tree20 ⟨⟨14066876888,14646411142⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree21 : Tree := (q e e)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok21 : verify false 6 tree21 ⟨⟨13487342634,14066876888⟩,⟨51539607552,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree22 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok22 : verify false 6 tree22 ⟨⟨13487342634,14066876888⟩,⟨60129542144,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree23 : Tree := (q e (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok23 : verify false 6 tree23 ⟨⟨14066876888,14646411142⟩,⟨51539607552,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree24 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok24 : verify false 6 tree24 ⟨⟨14066876888,14646411142⟩,⟨60129542144,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree25 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok25 : verify false 6 tree25 ⟨⟨14646411142,15225945396⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree26 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok26 : verify false 6 tree26 ⟨⟨15225945396,15805479650⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree27 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok27 : verify false 6 tree27 ⟨⟨14646411142,15225945396⟩,⟨51539607552,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree28 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok28 : verify false 6 tree28 ⟨⟨14646411142,15225945396⟩,⟨60129542144,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree29 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok29 : verify false 6 tree29 ⟨⟨15225945396,15805479650⟩,⟨51539607552,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree30 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok30 : verify false 6 tree30 ⟨⟨15225945396,15805479650⟩,⟨60129542144,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (z (q (q (z tree0 tree1) (z tree2 tree3)) (q (z tree4 tree5) (z tree6 (q tree7 tree8)))) (q (z (q (q tree9 tree10) (q tree11 tree12)) (q (z tree13 (q tree14 tree15)) (z tree16 (q tree17 tree18)))) (q (z (q tree19 tree20) (q (z tree21 tree22) (z tree23 tree24))) (z (q tree25 tree26) (q (z tree27 tree28) (z tree29 tree30))))))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify false 6 table (root (1219/7500) (23/100))=true := by
-  rw [show root (1219/7500) (23/100)=⟨⟨11169205618,15805479650⟩,⟨0,68719476736⟩,⟨0,68719476736⟩⟩ by decide +kernel]
-  unfold table
-  exact (verify_z (verify_q (verify_q (verify_z ok0 ok1) (verify_z ok2 ok3)) (verify_q (verify_z ok4 ok5) (verify_z ok6 (verify_q ok7 ok8)))) (verify_q (verify_z (verify_q (verify_q ok9 ok10) (verify_q ok11 ok12)) (verify_q (verify_z ok13 (verify_q ok14 ok15)) (verify_z ok16 (verify_q ok17 ok18)))) (verify_q (verify_z (verify_q ok19 ok20) (verify_q (verify_z ok21 ok22) (verify_z ok23 ok24))) (verify_z (verify_q ok25 ok26) (verify_q (verify_z ok27 ok28) (verify_z ok29 ok30))))))
 
 end ChenLin.GramDataLow7
 end
@@ -8574,1626 +8556,56 @@ end
 -- Project module GramDataLow8
 section
 
+/-! Generated by build_short_gram_cells.py. Lean verifies every prescribed
+leaf using outward-rounded integer interval arithmetic. -/
 namespace ChenLin.GramDataLow8
 open ChenLin.GramCells Tree
 
-private def tree0 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok0 : verify false 7 tree0 ⟨⟨12907808380,13632226197⟩,⟨0,17179869184⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree1 : Tree := (z (q e e) (q e (z e e)))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify false 7 tree1 ⟨⟨13632226197,14356644015⟩,⟨0,17179869184⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree2 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok2 : verify false 7 tree2 ⟨⟨12907808380,13632226197⟩,⟨17179869184,25769803776⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree3 : Tree := (z e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok3 : verify false 7 tree3 ⟨⟨12907808380,13270017288⟩,⟨25769803776,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree4 : Tree := (z e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok4 : verify false 7 tree4 ⟨⟨13270017288,13632226197⟩,⟨25769803776,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree5 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok5 : verify false 7 tree5 ⟨⟨13632226197,14356644015⟩,⟨17179869184,25769803776⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree6 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok6 : verify false 7 tree6 ⟨⟨13632226197,13994435106⟩,⟨25769803776,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree7 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok7 : verify false 7 tree7 ⟨⟨13994435106,14356644015⟩,⟨25769803776,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree8 : Tree := (q e e)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok8 : verify false 7 tree8 ⟨⟨14356644015,15081061832⟩,⟨0,8589934592⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree9 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok9 : verify false 7 tree9 ⟨⟨14356644015,15081061832⟩,⟨8589934592,17179869184⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree10 : Tree := (q e (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok10 : verify false 7 tree10 ⟨⟨15081061832,15805479650⟩,⟨0,8589934592⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree11 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok11 : verify false 7 tree11 ⟨⟨15081061832,15805479650⟩,⟨8589934592,17179869184⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree12 : Tree := (q (z e e) (z e (q e e)))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok12 : verify false 7 tree12 ⟨⟨14356644015,15081061832⟩,⟨17179869184,25769803776⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree13 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok13 : verify false 7 tree13 ⟨⟨14356644015,14718852923⟩,⟨25769803776,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree14 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok14 : verify false 7 tree14 ⟨⟨14718852923,15081061832⟩,⟨25769803776,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree15 : Tree := (z e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok15 : verify false 7 tree15 ⟨⟨15081061832,15443270741⟩,⟨17179869184,25769803776⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree16 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok16 : verify false 7 tree16 ⟨⟨15443270741,15805479650⟩,⟨17179869184,25769803776⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree17 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok17 : verify false 7 tree17 ⟨⟨15081061832,15443270741⟩,⟨25769803776,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree18 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok18 : verify false 7 tree18 ⟨⟨15443270741,15805479650⟩,⟨25769803776,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree19 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok19 : verify false 7 tree19 ⟨⟨12907808380,13270017288⟩,⟨34359738368,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree20 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok20 : verify false 7 tree20 ⟨⟨13270017288,13632226197⟩,⟨34359738368,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree21 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok21 : verify false 7 tree21 ⟨⟨12907808380,13270017288⟩,⟨42949672960,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree22 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok22 : verify false 7 tree22 ⟨⟨13270017288,13632226197⟩,⟨42949672960,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree23 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok23 : verify false 7 tree23 ⟨⟨13632226197,13994435106⟩,⟨34359738368,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree24 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok24 : verify false 7 tree24 ⟨⟨13994435106,14356644015⟩,⟨34359738368,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree25 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok25 : verify false 7 tree25 ⟨⟨13632226197,13994435106⟩,⟨42949672960,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree26 : Tree := (q e e)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok26 : verify false 7 tree26 ⟨⟨13994435106,14356644015⟩,⟨42949672960,47244640256⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree27 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok27 : verify false 7 tree27 ⟨⟨13994435106,14356644015⟩,⟨47244640256,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree28 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok28 : verify false 7 tree28 ⟨⟨12907808380,13270017288⟩,⟨51539607552,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree29 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok29 : verify false 7 tree29 ⟨⟨13270017288,13632226197⟩,⟨51539607552,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree30 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok30 : verify false 7 tree30 ⟨⟨12907808380,13270017288⟩,⟨60129542144,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree31 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok31 : verify false 7 tree31 ⟨⟨13270017288,13632226197⟩,⟨60129542144,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree32 : Tree := (q e (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok32 : verify false 7 tree32 ⟨⟨13632226197,13994435106⟩,⟨51539607552,55834574848⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree33 : Tree := (q e (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok33 : verify false 7 tree33 ⟨⟨13632226197,13994435106⟩,⟨55834574848,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree34 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok34 : verify false 7 tree34 ⟨⟨13994435106,14356644015⟩,⟨51539607552,55834574848⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree35 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok35 : verify false 7 tree35 ⟨⟨13994435106,14356644015⟩,⟨55834574848,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree36 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok36 : verify false 7 tree36 ⟨⟨13632226197,13994435106⟩,⟨60129542144,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree37 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok37 : verify false 7 tree37 ⟨⟨13994435106,14356644015⟩,⟨60129542144,64424509440⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree38 : Tree := (q e e)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok38 : verify false 7 tree38 ⟨⟨13994435106,14356644015⟩,⟨64424509440,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree39 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok39 : verify false 7 tree39 ⟨⟨14356644015,14718852923⟩,⟨34359738368,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree40 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok40 : verify false 7 tree40 ⟨⟨14718852923,15081061832⟩,⟨34359738368,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree41 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok41 : verify false 7 tree41 ⟨⟨14356644015,14718852923⟩,⟨42949672960,47244640256⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree42 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok42 : verify false 7 tree42 ⟨⟨14356644015,14718852923⟩,⟨47244640256,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree43 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok43 : verify false 7 tree43 ⟨⟨14718852923,15081061832⟩,⟨42949672960,47244640256⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree44 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok44 : verify false 7 tree44 ⟨⟨14718852923,15081061832⟩,⟨47244640256,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree45 : Tree := (q e e)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok45 : verify false 7 tree45 ⟨⟨15081061832,15443270741⟩,⟨34359738368,38654705664⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree46 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok46 : verify false 7 tree46 ⟨⟨15081061832,15443270741⟩,⟨38654705664,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree47 : Tree := (q e (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok47 : verify false 7 tree47 ⟨⟨15443270741,15805479650⟩,⟨34359738368,38654705664⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree48 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok48 : verify false 7 tree48 ⟨⟨15443270741,15805479650⟩,⟨38654705664,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree49 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok49 : verify false 7 tree49 ⟨⟨15081061832,15443270741⟩,⟨42949672960,47244640256⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree50 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok50 : verify false 7 tree50 ⟨⟨15081061832,15443270741⟩,⟨47244640256,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree51 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok51 : verify false 7 tree51 ⟨⟨15443270741,15805479650⟩,⟨42949672960,47244640256⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
+def table : Tree := (z (q e e) (q (z (q e e) (q e e)) (z e (q e e))))
 
-private def tree52 : Tree := (q (z e e) (z e e))
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 50000 in
-private theorem ok52 : verify false 7 tree52 ⟨⟨15443270741,15805479650⟩,⟨47244640256,51539607552⟩,⟨0,68719476736⟩⟩=true := by
+theorem checked :
+    verify false 7 table (root (1127/6000) (23/100))=true := by
   decide +kernel
-
-private def tree53 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok53 : verify false 7 tree53 ⟨⟨14356644015,14718852923⟩,⟨51539607552,55834574848⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree54 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok54 : verify false 7 tree54 ⟨⟨14356644015,14718852923⟩,⟨55834574848,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree55 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok55 : verify false 7 tree55 ⟨⟨14718852923,15081061832⟩,⟨51539607552,55834574848⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree56 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok56 : verify false 7 tree56 ⟨⟨14718852923,15081061832⟩,⟨55834574848,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree57 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok57 : verify false 7 tree57 ⟨⟨14356644015,14718852923⟩,⟨60129542144,64424509440⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree58 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok58 : verify false 7 tree58 ⟨⟨14356644015,14718852923⟩,⟨64424509440,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree59 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok59 : verify false 7 tree59 ⟨⟨14718852923,15081061832⟩,⟨60129542144,64424509440⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree60 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok60 : verify false 7 tree60 ⟨⟨14718852923,15081061832⟩,⟨64424509440,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree61 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok61 : verify false 7 tree61 ⟨⟨15081061832,15443270741⟩,⟨51539607552,55834574848⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree62 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok62 : verify false 7 tree62 ⟨⟨15081061832,15443270741⟩,⟨55834574848,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree63 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok63 : verify false 7 tree63 ⟨⟨15443270741,15805479650⟩,⟨51539607552,55834574848⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree64 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok64 : verify false 7 tree64 ⟨⟨15443270741,15805479650⟩,⟨55834574848,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree65 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok65 : verify false 7 tree65 ⟨⟨15081061832,15443270741⟩,⟨60129542144,64424509440⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree66 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok66 : verify false 7 tree66 ⟨⟨15081061832,15443270741⟩,⟨64424509440,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree67 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok67 : verify false 7 tree67 ⟨⟨15443270741,15805479650⟩,⟨60129542144,64424509440⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree68 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok68 : verify false 7 tree68 ⟨⟨15443270741,15805479650⟩,⟨64424509440,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (z (q (z (q tree0 tree1) (q (z tree2 (q tree3 tree4)) (z tree5 (q tree6 tree7)))) (z (q (z tree8 tree9) (z tree10 tree11)) (q (z tree12 (q tree13 tree14)) (z (q tree15 tree16) (q tree17 tree18))))) (q (z (q (z (q tree19 tree20) (q tree21 tree22)) (z (q tree23 tree24) (q tree25 (z tree26 tree27)))) (q (z (q tree28 tree29) (q tree30 tree31)) (z (q (z tree32 tree33) (z tree34 tree35)) (q tree36 (z tree37 tree38))))) (z (q (z (q tree39 tree40) (q (z tree41 tree42) (z tree43 tree44))) (z (q (z tree45 tree46) (z tree47 tree48)) (q (z tree49 tree50) (z tree51 tree52)))) (q (z (q (z tree53 tree54) (z tree55 tree56)) (q (z tree57 tree58) (z tree59 tree60))) (z (q (z tree61 tree62) (z tree63 tree64)) (q (z tree65 tree66) (z tree67 tree68)))))))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify false 7 table (root (1127/6000) (23/100))=true := by
-  rw [show root (1127/6000) (23/100)=⟨⟨12907808380,15805479650⟩,⟨0,68719476736⟩,⟨0,68719476736⟩⟩ by decide +kernel]
-  unfold table
-  exact (verify_z (verify_q (verify_z (verify_q ok0 ok1) (verify_q (verify_z ok2 (verify_q ok3 ok4)) (verify_z ok5 (verify_q ok6 ok7)))) (verify_z (verify_q (verify_z ok8 ok9) (verify_z ok10 ok11)) (verify_q (verify_z ok12 (verify_q ok13 ok14)) (verify_z (verify_q ok15 ok16) (verify_q ok17 ok18))))) (verify_q (verify_z (verify_q (verify_z (verify_q ok19 ok20) (verify_q ok21 ok22)) (verify_z (verify_q ok23 ok24) (verify_q ok25 (verify_z ok26 ok27)))) (verify_q (verify_z (verify_q ok28 ok29) (verify_q ok30 ok31)) (verify_z (verify_q (verify_z ok32 ok33) (verify_z ok34 ok35)) (verify_q ok36 (verify_z ok37 ok38))))) (verify_z (verify_q (verify_z (verify_q ok39 ok40) (verify_q (verify_z ok41 ok42) (verify_z ok43 ok44))) (verify_z (verify_q (verify_z ok45 ok46) (verify_z ok47 ok48)) (verify_q (verify_z ok49 ok50) (verify_z ok51 ok52)))) (verify_q (verify_z (verify_q (verify_z ok53 ok54) (verify_z ok55 ok56)) (verify_q (verify_z ok57 ok58) (verify_z ok59 ok60))) (verify_z (verify_q (verify_z ok61 ok62) (verify_z ok63 ok64)) (verify_q (verify_z ok65 ok66) (verify_z ok67 ok68)))))))
 
 end ChenLin.GramDataLow8
-end
-
--- Project module GramDataLow9Part0
-section
-
-namespace ChenLin.GramDataLow9Part0
-open ChenLin.GramCells Tree
-
-private def tree0 : Tree := (z e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok0 : verify false 8 tree0 ⟨⟨14747199707,15011769692⟩,⟨0,8589934592⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree1 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify false 8 tree1 ⟨⟨15011769692,15276339678⟩,⟨0,8589934592⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree2 : Tree := (q e e)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok2 : verify false 8 tree2 ⟨⟨14747199707,15011769692⟩,⟨8589934592,12884901888⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree3 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok3 : verify false 8 tree3 ⟨⟨14747199707,15011769692⟩,⟨12884901888,17179869184⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree4 : Tree := (q e (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok4 : verify false 8 tree4 ⟨⟨15011769692,15276339678⟩,⟨8589934592,12884901888⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree5 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok5 : verify false 8 tree5 ⟨⟨15011769692,15276339678⟩,⟨12884901888,17179869184⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (z (q tree0 tree1) (q (z tree2 tree3) (z tree4 tree5)))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify false 8 table ⟨⟨14747199707,15276339678⟩,⟨0,17179869184⟩,⟨0,68719476736⟩⟩=true := by
-  unfold table
-  exact (verify_z (verify_q ok0 ok1) (verify_q (verify_z ok2 ok3) (verify_z ok4 ok5)))
-
-end ChenLin.GramDataLow9Part0
-end
-
--- Project module GramDataLow9Part1
-section
-
-namespace ChenLin.GramDataLow9Part1
-open ChenLin.GramCells Tree
-
-private def tree0 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok0 : verify false 8 tree0 ⟨⟨15276339678,15540909664⟩,⟨0,8589934592⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree1 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify false 8 tree1 ⟨⟨15540909664,15805479650⟩,⟨0,8589934592⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree2 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok2 : verify false 8 tree2 ⟨⟨15276339678,15540909664⟩,⟨8589934592,12884901888⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree3 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok3 : verify false 8 tree3 ⟨⟨15276339678,15540909664⟩,⟨12884901888,17179869184⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree4 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok4 : verify false 8 tree4 ⟨⟨15540909664,15805479650⟩,⟨8589934592,12884901888⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree5 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok5 : verify false 8 tree5 ⟨⟨15540909664,15805479650⟩,⟨12884901888,17179869184⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (z (q tree0 tree1) (q (z tree2 tree3) (z tree4 tree5)))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify false 8 table ⟨⟨15276339678,15805479650⟩,⟨0,17179869184⟩,⟨0,68719476736⟩⟩=true := by
-  unfold table
-  exact (verify_z (verify_q ok0 ok1) (verify_q (verify_z ok2 ok3) (verify_z ok4 ok5)))
-
-end ChenLin.GramDataLow9Part1
-end
-
--- Project module GramDataLow9Part2
-section
-
-namespace ChenLin.GramDataLow9Part2
-open ChenLin.GramCells Tree
-
-private def tree0 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok0 : verify false 8 tree0 ⟨⟨14747199707,15011769692⟩,⟨17179869184,21474836480⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree1 : Tree := (z e (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify false 8 tree1 ⟨⟨14747199707,14879484699⟩,⟨21474836480,25769803776⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree2 : Tree := (z (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok2 : verify false 8 tree2 ⟨⟨14879484699,15011769692⟩,⟨21474836480,25769803776⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree3 : Tree := (q (z e e) (z e (w e e)))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok3 : verify false 8 tree3 ⟨⟨15011769692,15276339678⟩,⟨17179869184,21474836480⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree4 : Tree := (z (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok4 : verify false 8 tree4 ⟨⟨15011769692,15144054685⟩,⟨21474836480,25769803776⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree5 : Tree := (z (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok5 : verify false 8 tree5 ⟨⟨15144054685,15276339678⟩,⟨21474836480,25769803776⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree6 : Tree := (z (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok6 : verify false 8 tree6 ⟨⟨14747199707,14879484699⟩,⟨25769803776,30064771072⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree7 : Tree := (z (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok7 : verify false 8 tree7 ⟨⟨14879484699,15011769692⟩,⟨25769803776,30064771072⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree8 : Tree := (z (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok8 : verify false 8 tree8 ⟨⟨14747199707,14879484699⟩,⟨30064771072,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree9 : Tree := (z (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok9 : verify false 8 tree9 ⟨⟨14879484699,15011769692⟩,⟨30064771072,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree10 : Tree := (z (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok10 : verify false 8 tree10 ⟨⟨15011769692,15144054685⟩,⟨25769803776,30064771072⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree11 : Tree := (z (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok11 : verify false 8 tree11 ⟨⟨15144054685,15276339678⟩,⟨25769803776,30064771072⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree12 : Tree := (z (w e e) (w e (q e e)))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok12 : verify false 8 tree12 ⟨⟨15011769692,15144054685⟩,⟨30064771072,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree13 : Tree := (z (w e e) (w e (q e e)))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok13 : verify false 8 tree13 ⟨⟨15144054685,15276339678⟩,⟨30064771072,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (z (q (z tree0 (q tree1 tree2)) (z tree3 (q tree4 tree5))) (q (z (q tree6 tree7) (q tree8 tree9)) (z (q tree10 tree11) (q tree12 tree13))))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify false 8 table ⟨⟨14747199707,15276339678⟩,⟨17179869184,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  unfold table
-  exact (verify_z (verify_q (verify_z ok0 (verify_q ok1 ok2)) (verify_z ok3 (verify_q ok4 ok5))) (verify_q (verify_z (verify_q ok6 ok7) (verify_q ok8 ok9)) (verify_z (verify_q ok10 ok11) (verify_q ok12 ok13))))
-
-end ChenLin.GramDataLow9Part2
-end
-
--- Project module GramDataLow9Part3
-section
-
-namespace ChenLin.GramDataLow9Part3
-open ChenLin.GramCells Tree
-
-private def tree0 : Tree := (z e (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok0 : verify false 8 tree0 ⟨⟨15276339678,15408624671⟩,⟨17179869184,21474836480⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree1 : Tree := (z e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify false 8 tree1 ⟨⟨15408624671,15540909664⟩,⟨17179869184,21474836480⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree2 : Tree := (z (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok2 : verify false 8 tree2 ⟨⟨15276339678,15408624671⟩,⟨21474836480,25769803776⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree3 : Tree := (z (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok3 : verify false 8 tree3 ⟨⟨15408624671,15540909664⟩,⟨21474836480,25769803776⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree4 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok4 : verify false 8 tree4 ⟨⟨15540909664,15673194657⟩,⟨17179869184,21474836480⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree5 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok5 : verify false 8 tree5 ⟨⟨15673194657,15805479650⟩,⟨17179869184,21474836480⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree6 : Tree := (z (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok6 : verify false 8 tree6 ⟨⟨15540909664,15673194657⟩,⟨21474836480,25769803776⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree7 : Tree := (z (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok7 : verify false 8 tree7 ⟨⟨15673194657,15805479650⟩,⟨21474836480,25769803776⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree8 : Tree := (z (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok8 : verify false 8 tree8 ⟨⟨15276339678,15408624671⟩,⟨25769803776,30064771072⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree9 : Tree := (z (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok9 : verify false 8 tree9 ⟨⟨15408624671,15540909664⟩,⟨25769803776,30064771072⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree10 : Tree := (w e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok10 : verify false 8 tree10 ⟨⟨15276339678,15408624671⟩,⟨30064771072,32212254720⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree11 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok11 : verify false 8 tree11 ⟨⟨15276339678,15408624671⟩,⟨32212254720,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree12 : Tree := (w e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok12 : verify false 8 tree12 ⟨⟨15408624671,15540909664⟩,⟨30064771072,32212254720⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree13 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok13 : verify false 8 tree13 ⟨⟨15408624671,15540909664⟩,⟨32212254720,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree14 : Tree := (z (w e e) (w e (q e e)))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok14 : verify false 8 tree14 ⟨⟨15540909664,15673194657⟩,⟨25769803776,30064771072⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree15 : Tree := (z (w e e) (w e (q e e)))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok15 : verify false 8 tree15 ⟨⟨15673194657,15805479650⟩,⟨25769803776,30064771072⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree16 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok16 : verify false 8 tree16 ⟨⟨15540909664,15673194657⟩,⟨30064771072,32212254720⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree17 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok17 : verify false 8 tree17 ⟨⟨15540909664,15673194657⟩,⟨32212254720,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree18 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok18 : verify false 8 tree18 ⟨⟨15673194657,15805479650⟩,⟨30064771072,32212254720⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree19 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok19 : verify false 8 tree19 ⟨⟨15673194657,15805479650⟩,⟨32212254720,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (z (q (z (q tree0 tree1) (q tree2 tree3)) (z (q tree4 tree5) (q tree6 tree7))) (q (z (q tree8 tree9) (q (z tree10 tree11) (z tree12 tree13))) (z (q tree14 tree15) (q (z tree16 tree17) (z tree18 tree19)))))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify false 8 table ⟨⟨15276339678,15805479650⟩,⟨17179869184,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  unfold table
-  exact (verify_z (verify_q (verify_z (verify_q ok0 ok1) (verify_q ok2 ok3)) (verify_z (verify_q ok4 ok5) (verify_q ok6 ok7))) (verify_q (verify_z (verify_q ok8 ok9) (verify_q (verify_z ok10 ok11) (verify_z ok12 ok13))) (verify_z (verify_q ok14 ok15) (verify_q (verify_z ok16 ok17) (verify_z ok18 ok19)))))
-
-end ChenLin.GramDataLow9Part3
-end
-
--- Project module GramDataLow9Part4
-section
-
-namespace ChenLin.GramDataLow9Part4
-open ChenLin.GramCells Tree
-
-private def tree0 : Tree := (w e e)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok0 : verify false 8 tree0 ⟨⟨14747199707,14879484699⟩,⟨34359738368,36507222016⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree1 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify false 8 tree1 ⟨⟨14747199707,14879484699⟩,⟨36507222016,38654705664⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree2 : Tree := (w e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok2 : verify false 8 tree2 ⟨⟨14879484699,15011769692⟩,⟨34359738368,36507222016⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree3 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok3 : verify false 8 tree3 ⟨⟨14879484699,15011769692⟩,⟨36507222016,38654705664⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree4 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok4 : verify false 8 tree4 ⟨⟨14747199707,14879484699⟩,⟨38654705664,40802189312⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree5 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok5 : verify false 8 tree5 ⟨⟨14747199707,14879484699⟩,⟨40802189312,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree6 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok6 : verify false 8 tree6 ⟨⟨14879484699,15011769692⟩,⟨38654705664,40802189312⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree7 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok7 : verify false 8 tree7 ⟨⟨14879484699,15011769692⟩,⟨40802189312,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree8 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok8 : verify false 8 tree8 ⟨⟨15011769692,15144054685⟩,⟨34359738368,36507222016⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree9 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok9 : verify false 8 tree9 ⟨⟨15011769692,15144054685⟩,⟨36507222016,38654705664⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree10 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok10 : verify false 8 tree10 ⟨⟨15144054685,15276339678⟩,⟨34359738368,36507222016⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree11 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok11 : verify false 8 tree11 ⟨⟨15144054685,15276339678⟩,⟨36507222016,38654705664⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree12 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok12 : verify false 8 tree12 ⟨⟨15011769692,15144054685⟩,⟨38654705664,40802189312⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree13 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok13 : verify false 8 tree13 ⟨⟨15011769692,15144054685⟩,⟨40802189312,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree14 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok14 : verify false 8 tree14 ⟨⟨15144054685,15276339678⟩,⟨38654705664,40802189312⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree15 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok15 : verify false 8 tree15 ⟨⟨15144054685,15276339678⟩,⟨40802189312,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree16 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok16 : verify false 8 tree16 ⟨⟨14747199707,14879484699⟩,⟨42949672960,45097156608⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree17 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok17 : verify false 8 tree17 ⟨⟨14747199707,14879484699⟩,⟨45097156608,47244640256⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree18 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok18 : verify false 8 tree18 ⟨⟨14879484699,15011769692⟩,⟨42949672960,45097156608⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree19 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok19 : verify false 8 tree19 ⟨⟨14879484699,15011769692⟩,⟨45097156608,47244640256⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree20 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok20 : verify false 8 tree20 ⟨⟨14747199707,14879484699⟩,⟨47244640256,49392123904⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree21 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok21 : verify false 8 tree21 ⟨⟨14747199707,14879484699⟩,⟨49392123904,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree22 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok22 : verify false 8 tree22 ⟨⟨14879484699,15011769692⟩,⟨47244640256,49392123904⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree23 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok23 : verify false 8 tree23 ⟨⟨14879484699,15011769692⟩,⟨49392123904,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree24 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok24 : verify false 8 tree24 ⟨⟨15011769692,15144054685⟩,⟨42949672960,45097156608⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree25 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok25 : verify false 8 tree25 ⟨⟨15011769692,15144054685⟩,⟨45097156608,47244640256⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree26 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok26 : verify false 8 tree26 ⟨⟨15144054685,15276339678⟩,⟨42949672960,45097156608⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree27 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok27 : verify false 8 tree27 ⟨⟨15144054685,15276339678⟩,⟨45097156608,47244640256⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree28 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok28 : verify false 8 tree28 ⟨⟨15011769692,15144054685⟩,⟨47244640256,49392123904⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree29 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok29 : verify false 8 tree29 ⟨⟨15011769692,15144054685⟩,⟨49392123904,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree30 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok30 : verify false 8 tree30 ⟨⟨15144054685,15276339678⟩,⟨47244640256,49392123904⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree31 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok31 : verify false 8 tree31 ⟨⟨15144054685,15276339678⟩,⟨49392123904,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (z (q (z (q (z tree0 tree1) (z tree2 tree3)) (q (z tree4 tree5) (z tree6 tree7))) (z (q (z tree8 tree9) (z tree10 tree11)) (q (z tree12 tree13) (z tree14 tree15)))) (q (z (q (z tree16 tree17) (z tree18 tree19)) (q (z tree20 tree21) (z tree22 tree23))) (z (q (z tree24 tree25) (z tree26 tree27)) (q (z tree28 tree29) (z tree30 tree31)))))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify false 8 table ⟨⟨14747199707,15276339678⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  unfold table
-  exact (verify_z (verify_q (verify_z (verify_q (verify_z ok0 ok1) (verify_z ok2 ok3)) (verify_q (verify_z ok4 ok5) (verify_z ok6 ok7))) (verify_z (verify_q (verify_z ok8 ok9) (verify_z ok10 ok11)) (verify_q (verify_z ok12 ok13) (verify_z ok14 ok15)))) (verify_q (verify_z (verify_q (verify_z ok16 ok17) (verify_z ok18 ok19)) (verify_q (verify_z ok20 ok21) (verify_z ok22 ok23))) (verify_z (verify_q (verify_z ok24 ok25) (verify_z ok26 ok27)) (verify_q (verify_z ok28 ok29) (verify_z ok30 ok31)))))
-
-end ChenLin.GramDataLow9Part4
-end
-
--- Project module GramDataLow9Part5
-section
-
-namespace ChenLin.GramDataLow9Part5
-open ChenLin.GramCells Tree
-
-private def tree0 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok0 : verify false 8 tree0 ⟨⟨15276339678,15408624671⟩,⟨34359738368,36507222016⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree1 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify false 8 tree1 ⟨⟨15276339678,15408624671⟩,⟨36507222016,38654705664⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree2 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok2 : verify false 8 tree2 ⟨⟨15408624671,15540909664⟩,⟨34359738368,36507222016⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree3 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok3 : verify false 8 tree3 ⟨⟨15408624671,15540909664⟩,⟨36507222016,38654705664⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree4 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok4 : verify false 8 tree4 ⟨⟨15276339678,15408624671⟩,⟨38654705664,40802189312⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree5 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok5 : verify false 8 tree5 ⟨⟨15276339678,15408624671⟩,⟨40802189312,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree6 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok6 : verify false 8 tree6 ⟨⟨15408624671,15540909664⟩,⟨38654705664,40802189312⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree7 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok7 : verify false 8 tree7 ⟨⟨15408624671,15540909664⟩,⟨40802189312,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree8 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok8 : verify false 8 tree8 ⟨⟨15540909664,15673194657⟩,⟨34359738368,36507222016⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree9 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok9 : verify false 8 tree9 ⟨⟨15540909664,15673194657⟩,⟨36507222016,38654705664⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree10 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok10 : verify false 8 tree10 ⟨⟨15673194657,15805479650⟩,⟨34359738368,36507222016⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree11 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok11 : verify false 8 tree11 ⟨⟨15673194657,15805479650⟩,⟨36507222016,38654705664⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree12 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok12 : verify false 8 tree12 ⟨⟨15540909664,15673194657⟩,⟨38654705664,40802189312⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree13 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok13 : verify false 8 tree13 ⟨⟨15540909664,15673194657⟩,⟨40802189312,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree14 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok14 : verify false 8 tree14 ⟨⟨15673194657,15805479650⟩,⟨38654705664,40802189312⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree15 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok15 : verify false 8 tree15 ⟨⟨15673194657,15805479650⟩,⟨40802189312,42949672960⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree16 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok16 : verify false 8 tree16 ⟨⟨15276339678,15408624671⟩,⟨42949672960,45097156608⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree17 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok17 : verify false 8 tree17 ⟨⟨15276339678,15408624671⟩,⟨45097156608,47244640256⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree18 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok18 : verify false 8 tree18 ⟨⟨15408624671,15540909664⟩,⟨42949672960,45097156608⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree19 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok19 : verify false 8 tree19 ⟨⟨15408624671,15540909664⟩,⟨45097156608,47244640256⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree20 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok20 : verify false 8 tree20 ⟨⟨15276339678,15408624671⟩,⟨47244640256,49392123904⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree21 : Tree := (q (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok21 : verify false 8 tree21 ⟨⟨15276339678,15408624671⟩,⟨49392123904,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree22 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok22 : verify false 8 tree22 ⟨⟨15408624671,15540909664⟩,⟨47244640256,49392123904⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree23 : Tree := (q (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok23 : verify false 8 tree23 ⟨⟨15408624671,15540909664⟩,⟨49392123904,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree24 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok24 : verify false 8 tree24 ⟨⟨15540909664,15673194657⟩,⟨42949672960,45097156608⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree25 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok25 : verify false 8 tree25 ⟨⟨15540909664,15673194657⟩,⟨45097156608,47244640256⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree26 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok26 : verify false 8 tree26 ⟨⟨15673194657,15805479650⟩,⟨42949672960,45097156608⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree27 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok27 : verify false 8 tree27 ⟨⟨15673194657,15805479650⟩,⟨45097156608,47244640256⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree28 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok28 : verify false 8 tree28 ⟨⟨15540909664,15673194657⟩,⟨47244640256,49392123904⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree29 : Tree := (q (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok29 : verify false 8 tree29 ⟨⟨15540909664,15673194657⟩,⟨49392123904,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree30 : Tree := (w (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok30 : verify false 8 tree30 ⟨⟨15673194657,15805479650⟩,⟨47244640256,49392123904⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree31 : Tree := (q (w e e) (w e (z e e)))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok31 : verify false 8 tree31 ⟨⟨15673194657,15805479650⟩,⟨49392123904,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (z (q (z (q (z tree0 tree1) (z tree2 tree3)) (q (z tree4 tree5) (z tree6 tree7))) (z (q (z tree8 tree9) (z tree10 tree11)) (q (z tree12 tree13) (z tree14 tree15)))) (q (z (q (z tree16 tree17) (z tree18 tree19)) (q (z tree20 tree21) (z tree22 tree23))) (z (q (z tree24 tree25) (z tree26 tree27)) (q (z tree28 tree29) (z tree30 tree31)))))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify false 8 table ⟨⟨15276339678,15805479650⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  unfold table
-  exact (verify_z (verify_q (verify_z (verify_q (verify_z ok0 ok1) (verify_z ok2 ok3)) (verify_q (verify_z ok4 ok5) (verify_z ok6 ok7))) (verify_z (verify_q (verify_z ok8 ok9) (verify_z ok10 ok11)) (verify_q (verify_z ok12 ok13) (verify_z ok14 ok15)))) (verify_q (verify_z (verify_q (verify_z ok16 ok17) (verify_z ok18 ok19)) (verify_q (verify_z ok20 ok21) (verify_z ok22 ok23))) (verify_z (verify_q (verify_z ok24 ok25) (verify_z ok26 ok27)) (verify_q (verify_z ok28 ok29) (verify_z ok30 ok31)))))
-
-end ChenLin.GramDataLow9Part5
-end
-
--- Project module GramDataLow9Part6
-section
-
-namespace ChenLin.GramDataLow9Part6
-open ChenLin.GramCells Tree
-
-private def tree0 : Tree := (q (w e e) (w e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok0 : verify false 8 tree0 ⟨⟨14747199707,14879484699⟩,⟨51539607552,53687091200⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree1 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify false 8 tree1 ⟨⟨14747199707,14879484699⟩,⟨53687091200,55834574848⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree2 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok2 : verify false 8 tree2 ⟨⟨14879484699,15011769692⟩,⟨51539607552,53687091200⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree3 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok3 : verify false 8 tree3 ⟨⟨14879484699,15011769692⟩,⟨53687091200,55834574848⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree4 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok4 : verify false 8 tree4 ⟨⟨14747199707,14879484699⟩,⟨55834574848,57982058496⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree5 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok5 : verify false 8 tree5 ⟨⟨14747199707,14879484699⟩,⟨57982058496,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree6 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok6 : verify false 8 tree6 ⟨⟨14879484699,15011769692⟩,⟨55834574848,57982058496⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree7 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok7 : verify false 8 tree7 ⟨⟨14879484699,15011769692⟩,⟨57982058496,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree8 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok8 : verify false 8 tree8 ⟨⟨15011769692,15144054685⟩,⟨51539607552,53687091200⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree9 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok9 : verify false 8 tree9 ⟨⟨15011769692,15144054685⟩,⟨53687091200,55834574848⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree10 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok10 : verify false 8 tree10 ⟨⟨15144054685,15276339678⟩,⟨51539607552,53687091200⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree11 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok11 : verify false 8 tree11 ⟨⟨15144054685,15276339678⟩,⟨53687091200,55834574848⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree12 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok12 : verify false 8 tree12 ⟨⟨15011769692,15144054685⟩,⟨55834574848,57982058496⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree13 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok13 : verify false 8 tree13 ⟨⟨15011769692,15144054685⟩,⟨57982058496,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree14 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok14 : verify false 8 tree14 ⟨⟨15144054685,15276339678⟩,⟨55834574848,57982058496⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree15 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok15 : verify false 8 tree15 ⟨⟨15144054685,15276339678⟩,⟨57982058496,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree16 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok16 : verify false 8 tree16 ⟨⟨15276339678,15408624671⟩,⟨51539607552,53687091200⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree17 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok17 : verify false 8 tree17 ⟨⟨15276339678,15408624671⟩,⟨53687091200,55834574848⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree18 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok18 : verify false 8 tree18 ⟨⟨15408624671,15540909664⟩,⟨51539607552,53687091200⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree19 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok19 : verify false 8 tree19 ⟨⟨15408624671,15540909664⟩,⟨53687091200,55834574848⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree20 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok20 : verify false 8 tree20 ⟨⟨15276339678,15408624671⟩,⟨55834574848,57982058496⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree21 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok21 : verify false 8 tree21 ⟨⟨15276339678,15408624671⟩,⟨57982058496,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree22 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok22 : verify false 8 tree22 ⟨⟨15408624671,15540909664⟩,⟨55834574848,57982058496⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree23 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok23 : verify false 8 tree23 ⟨⟨15408624671,15540909664⟩,⟨57982058496,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree24 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok24 : verify false 8 tree24 ⟨⟨15540909664,15673194657⟩,⟨51539607552,53687091200⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree25 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok25 : verify false 8 tree25 ⟨⟨15540909664,15673194657⟩,⟨53687091200,55834574848⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree26 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok26 : verify false 8 tree26 ⟨⟨15673194657,15805479650⟩,⟨51539607552,53687091200⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree27 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok27 : verify false 8 tree27 ⟨⟨15673194657,15805479650⟩,⟨53687091200,55834574848⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree28 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok28 : verify false 8 tree28 ⟨⟨15540909664,15673194657⟩,⟨55834574848,57982058496⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree29 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok29 : verify false 8 tree29 ⟨⟨15540909664,15673194657⟩,⟨57982058496,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree30 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok30 : verify false 8 tree30 ⟨⟨15673194657,15805479650⟩,⟨55834574848,57982058496⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree31 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok31 : verify false 8 tree31 ⟨⟨15673194657,15805479650⟩,⟨57982058496,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (q (q (z (q (z tree0 tree1) (z tree2 tree3)) (q (z tree4 tree5) (z tree6 tree7))) (z (q (z tree8 tree9) (z tree10 tree11)) (q (z tree12 tree13) (z tree14 tree15)))) (q (z (q (z tree16 tree17) (z tree18 tree19)) (q (z tree20 tree21) (z tree22 tree23))) (z (q (z tree24 tree25) (z tree26 tree27)) (q (z tree28 tree29) (z tree30 tree31)))))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify false 8 table ⟨⟨14747199707,15805479650⟩,⟨51539607552,60129542144⟩,⟨0,68719476736⟩⟩=true := by
-  unfold table
-  exact (verify_q (verify_q (verify_z (verify_q (verify_z ok0 ok1) (verify_z ok2 ok3)) (verify_q (verify_z ok4 ok5) (verify_z ok6 ok7))) (verify_z (verify_q (verify_z ok8 ok9) (verify_z ok10 ok11)) (verify_q (verify_z ok12 ok13) (verify_z ok14 ok15)))) (verify_q (verify_z (verify_q (verify_z ok16 ok17) (verify_z ok18 ok19)) (verify_q (verify_z ok20 ok21) (verify_z ok22 ok23))) (verify_z (verify_q (verify_z ok24 ok25) (verify_z ok26 ok27)) (verify_q (verify_z ok28 ok29) (verify_z ok30 ok31)))))
-
-end ChenLin.GramDataLow9Part6
-end
-
--- Project module GramDataLow9Part7
-section
-
-namespace ChenLin.GramDataLow9Part7
-open ChenLin.GramCells Tree
-
-private def tree0 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok0 : verify false 8 tree0 ⟨⟨14747199707,14879484699⟩,⟨60129542144,62277025792⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree1 : Tree := (q e e)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify false 8 tree1 ⟨⟨14747199707,14879484699⟩,⟨62277025792,64424509440⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree2 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok2 : verify false 8 tree2 ⟨⟨14879484699,15011769692⟩,⟨60129542144,62277025792⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree3 : Tree := (q e e)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok3 : verify false 8 tree3 ⟨⟨14879484699,15011769692⟩,⟨62277025792,64424509440⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree4 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok4 : verify false 8 tree4 ⟨⟨14747199707,14879484699⟩,⟨64424509440,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree5 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok5 : verify false 8 tree5 ⟨⟨14879484699,15011769692⟩,⟨64424509440,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree6 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok6 : verify false 8 tree6 ⟨⟨15011769692,15144054685⟩,⟨60129542144,62277025792⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree7 : Tree := (q e (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok7 : verify false 8 tree7 ⟨⟨15011769692,15144054685⟩,⟨62277025792,64424509440⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree8 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok8 : verify false 8 tree8 ⟨⟨15144054685,15276339678⟩,⟨60129542144,62277025792⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree9 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok9 : verify false 8 tree9 ⟨⟨15144054685,15276339678⟩,⟨62277025792,64424509440⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree10 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok10 : verify false 8 tree10 ⟨⟨15011769692,15144054685⟩,⟨64424509440,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree11 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok11 : verify false 8 tree11 ⟨⟨15144054685,15276339678⟩,⟨64424509440,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree12 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok12 : verify false 8 tree12 ⟨⟨15276339678,15408624671⟩,⟨60129542144,62277025792⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree13 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok13 : verify false 8 tree13 ⟨⟨15276339678,15408624671⟩,⟨62277025792,64424509440⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree14 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok14 : verify false 8 tree14 ⟨⟨15408624671,15540909664⟩,⟨60129542144,62277025792⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree15 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok15 : verify false 8 tree15 ⟨⟨15408624671,15540909664⟩,⟨62277025792,64424509440⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree16 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok16 : verify false 8 tree16 ⟨⟨15276339678,15408624671⟩,⟨64424509440,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree17 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok17 : verify false 8 tree17 ⟨⟨15408624671,15540909664⟩,⟨64424509440,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree18 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok18 : verify false 8 tree18 ⟨⟨15540909664,15673194657⟩,⟨60129542144,62277025792⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree19 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok19 : verify false 8 tree19 ⟨⟨15540909664,15673194657⟩,⟨62277025792,64424509440⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree20 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok20 : verify false 8 tree20 ⟨⟨15673194657,15805479650⟩,⟨60129542144,62277025792⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree21 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok21 : verify false 8 tree21 ⟨⟨15673194657,15805479650⟩,⟨62277025792,64424509440⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree22 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok22 : verify false 8 tree22 ⟨⟨15540909664,15673194657⟩,⟨64424509440,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree23 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok23 : verify false 8 tree23 ⟨⟨15673194657,15805479650⟩,⟨64424509440,66571993088⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree24 : Tree := (q e e)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok24 : verify false 8 tree24 ⟨⟨15673194657,15805479650⟩,⟨66571993088,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (q (q (z (q (z tree0 tree1) (z tree2 tree3)) (q tree4 tree5)) (z (q (z tree6 tree7) (z tree8 tree9)) (q tree10 tree11))) (q (z (q (z tree12 tree13) (z tree14 tree15)) (q tree16 tree17)) (z (q (z tree18 tree19) (z tree20 tree21)) (q tree22 (z tree23 tree24)))))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify false 8 table ⟨⟨14747199707,15805479650⟩,⟨60129542144,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  unfold table
-  exact (verify_q (verify_q (verify_z (verify_q (verify_z ok0 ok1) (verify_z ok2 ok3)) (verify_q ok4 ok5)) (verify_z (verify_q (verify_z ok6 ok7) (verify_z ok8 ok9)) (verify_q ok10 ok11))) (verify_q (verify_z (verify_q (verify_z ok12 ok13) (verify_z ok14 ok15)) (verify_q ok16 ok17)) (verify_z (verify_q (verify_z ok18 ok19) (verify_z ok20 ok21)) (verify_q ok22 (verify_z ok23 ok24)))))
-
-end ChenLin.GramDataLow9Part7
 end
 
 -- Project module GramDataLow9
 section
 
+/-! Generated by build_short_gram_cells.py. Lean verifies every prescribed
+leaf using outward-rounded integer interval arithmetic. -/
 namespace ChenLin.GramDataLow9
 open ChenLin.GramCells Tree
-def table : Tree := (z (z (q GramDataLow9Part0.table GramDataLow9Part1.table) (q GramDataLow9Part2.table GramDataLow9Part3.table)) (z (q GramDataLow9Part4.table GramDataLow9Part5.table) (z GramDataLow9Part6.table GramDataLow9Part7.table)))
-theorem checked : verify false 8 table (root (1073/5000) (23/100))=true := by
-  rw [show root (1073/5000) (23/100)=⟨⟨14747199707,15805479650⟩,⟨0,68719476736⟩,⟨0,68719476736⟩⟩ by decide +kernel]
-  unfold table
-  exact (verify_z (verify_z (verify_q GramDataLow9Part0.checked GramDataLow9Part1.checked) (verify_q GramDataLow9Part2.checked GramDataLow9Part3.checked)) (verify_z (verify_q GramDataLow9Part4.checked GramDataLow9Part5.checked) (verify_z GramDataLow9Part6.checked GramDataLow9Part7.checked)))
+
+def table : Tree := (z e (z (q e e) (q e e)))
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 50000 in
+theorem checked :
+    verify false 8 table (root (1073/5000) (23/100))=true := by
+  decide +kernel
+
 end ChenLin.GramDataLow9
 end
 
 -- Project module GramDataHigh4
 section
 
+/-! Generated by build_short_gram_cells.py. Lean verifies every prescribed
+leaf using outward-rounded integer interval arithmetic. -/
 namespace ChenLin.GramDataHigh4
 open ChenLin.GramCells Tree
 
-private def tree0 : Tree := (q (z e e) e)
+def table : Tree := (q e e)
+
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 50000 in
-private theorem ok0 : verify true 3 tree0 ⟨⟨15805479649,22906492246⟩,⟨0,68719476736⟩,⟨0,68719476736⟩⟩=true := by
+theorem checked :
+    verify true 3 table (root (23/100) (1/3))=true := by
   decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := tree0
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify true 3 table (root (23/100) (1/3))=true := by
-  rw [show root (23/100) (1/3)=⟨⟨15805479649,22906492246⟩,⟨0,68719476736⟩,⟨0,68719476736⟩⟩ by decide +kernel]
-  unfold table
-  exact ok0
 
 end ChenLin.GramDataHigh4
 end
@@ -10201,31 +8613,18 @@ end
 -- Project module GramDataHigh5
 section
 
+/-! Generated by build_short_gram_cells.py. Lean verifies every prescribed
+leaf using outward-rounded integer interval arithmetic. -/
 namespace ChenLin.GramDataHigh5
 open ChenLin.GramCells Tree
 
-private def tree0 : Tree := (z (q e e) (q (z e e) e))
+def table : Tree := (q e e)
+
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 50000 in
-private theorem ok0 : verify true 4 tree0 ⟨⟨15805479649,19355985947⟩,⟨0,68719476736⟩,⟨0,68719476736⟩⟩=true := by
+theorem checked :
+    verify true 4 table (root (23/100) (1/3))=true := by
   decide +kernel
-
-private def tree1 : Tree := (z e (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify true 4 tree1 ⟨⟨19355985947,22906492246⟩,⟨0,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (q tree0 tree1)
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify true 4 table (root (23/100) (1/3))=true := by
-  rw [show root (23/100) (1/3)=⟨⟨15805479649,22906492246⟩,⟨0,68719476736⟩,⟨0,68719476736⟩⟩ by decide +kernel]
-  unfold table
-  exact (verify_q ok0 ok1)
 
 end ChenLin.GramDataHigh5
 end
@@ -10233,55 +8632,18 @@ end
 -- Project module GramDataHigh6
 section
 
+/-! Generated by build_short_gram_cells.py. Lean verifies every prescribed
+leaf using outward-rounded integer interval arithmetic. -/
 namespace ChenLin.GramDataHigh6
 open ChenLin.GramCells Tree
 
-private def tree0 : Tree := (q (q e e) (q e e))
+def table : Tree := (q (z e e) e)
+
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 50000 in
-private theorem ok0 : verify true 5 tree0 ⟨⟨15805479649,19355985947⟩,⟨0,34359738368⟩,⟨0,68719476736⟩⟩=true := by
+theorem checked :
+    verify true 5 table (root (23/100) (1/3))=true := by
   decide +kernel
-
-private def tree1 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify true 5 tree1 ⟨⟨15805479649,17580732798⟩,⟨34359738368,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree2 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok2 : verify true 5 tree2 ⟨⟨17580732798,19355985947⟩,⟨34359738368,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree3 : Tree := (q (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok3 : verify true 5 tree3 ⟨⟨19355985947,22906492246⟩,⟨0,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree4 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok4 : verify true 5 tree4 ⟨⟨19355985947,21131239096⟩,⟨34359738368,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree5 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok5 : verify true 5 tree5 ⟨⟨21131239096,22906492246⟩,⟨34359738368,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (q (z tree0 (q tree1 tree2)) (z tree3 (q tree4 tree5)))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify true 5 table (root (23/100) (1/3))=true := by
-  rw [show root (23/100) (1/3)=⟨⟨15805479649,22906492246⟩,⟨0,68719476736⟩,⟨0,68719476736⟩⟩ by decide +kernel]
-  unfold table
-  exact (verify_q (verify_z ok0 (verify_q ok1 ok2)) (verify_z ok3 (verify_q ok4 ok5)))
 
 end ChenLin.GramDataHigh6
 end
@@ -10289,163 +8651,18 @@ end
 -- Project module GramDataHigh7
 section
 
+/-! Generated by build_short_gram_cells.py. Lean verifies every prescribed
+leaf using outward-rounded integer interval arithmetic. -/
 namespace ChenLin.GramDataHigh7
 open ChenLin.GramCells Tree
 
-private def tree0 : Tree := (q e e)
+def table : Tree := (q (q (z e e) e) e)
+
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 50000 in
-private theorem ok0 : verify true 6 tree0 ⟨⟨15805479649,17580732798⟩,⟨0,17179869184⟩,⟨0,68719476736⟩⟩=true := by
+theorem checked :
+    verify true 6 table (root (23/100) (1/3))=true := by
   decide +kernel
-
-private def tree1 : Tree := (q (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok1 : verify true 6 tree1 ⟨⟨15805479649,17580732798⟩,⟨17179869184,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree2 : Tree := (q (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok2 : verify true 6 tree2 ⟨⟨17580732798,19355985947⟩,⟨0,17179869184⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree3 : Tree := (q (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok3 : verify true 6 tree3 ⟨⟨17580732798,19355985947⟩,⟨17179869184,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree4 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok4 : verify true 6 tree4 ⟨⟨15805479649,16693106223⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree5 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok5 : verify true 6 tree5 ⟨⟨16693106223,17580732798⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree6 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok6 : verify true 6 tree6 ⟨⟨15805479649,16693106223⟩,⟨51539607552,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree7 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok7 : verify true 6 tree7 ⟨⟨16693106223,17580732798⟩,⟨51539607552,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree8 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok8 : verify true 6 tree8 ⟨⟨17580732798,18468359372⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree9 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok9 : verify true 6 tree9 ⟨⟨18468359372,19355985947⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree10 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok10 : verify true 6 tree10 ⟨⟨17580732798,18468359372⟩,⟨51539607552,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree11 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok11 : verify true 6 tree11 ⟨⟨18468359372,19355985947⟩,⟨51539607552,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree12 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok12 : verify true 6 tree12 ⟨⟨19355985947,20243612521⟩,⟨0,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree13 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok13 : verify true 6 tree13 ⟨⟨20243612521,21131239096⟩,⟨0,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree14 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok14 : verify true 6 tree14 ⟨⟨19355985947,20243612521⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree15 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok15 : verify true 6 tree15 ⟨⟨19355985947,20243612521⟩,⟨51539607552,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree16 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok16 : verify true 6 tree16 ⟨⟨20243612521,21131239096⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree17 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok17 : verify true 6 tree17 ⟨⟨20243612521,21131239096⟩,⟨51539607552,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree18 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok18 : verify true 6 tree18 ⟨⟨21131239096,22018865671⟩,⟨0,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree19 : Tree := (z (q e e) (q e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok19 : verify true 6 tree19 ⟨⟨22018865671,22906492246⟩,⟨0,34359738368⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree20 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok20 : verify true 6 tree20 ⟨⟨21131239096,22018865671⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree21 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok21 : verify true 6 tree21 ⟨⟨21131239096,22018865671⟩,⟨51539607552,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree22 : Tree := (q e e)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok22 : verify true 6 tree22 ⟨⟨22018865671,22906492246⟩,⟨34359738368,51539607552⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-private def tree23 : Tree := (q (z e e) (z e e))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-private theorem ok23 : verify true 6 tree23 ⟨⟨22018865671,22906492246⟩,⟨51539607552,68719476736⟩,⟨0,68719476736⟩⟩=true := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-def table : Tree := (q (z (q (z tree0 tree1) (z tree2 tree3)) (q (z (q tree4 tree5) (q tree6 tree7)) (z (q tree8 tree9) (q tree10 tree11)))) (q (z (q tree12 tree13) (q (z tree14 tree15) (z tree16 tree17))) (z (q tree18 tree19) (q (z tree20 tree21) (z tree22 tree23)))))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 50000 in
-theorem checked : verify true 6 table (root (23/100) (1/3))=true := by
-  rw [show root (23/100) (1/3)=⟨⟨15805479649,22906492246⟩,⟨0,68719476736⟩,⟨0,68719476736⟩⟩ by decide +kernel]
-  unfold table
-  exact (verify_q (verify_z (verify_q (verify_z ok0 ok1) (verify_z ok2 ok3)) (verify_q (verify_z (verify_q ok4 ok5) (verify_q ok6 ok7)) (verify_z (verify_q ok8 ok9) (verify_q ok10 ok11)))) (verify_q (verify_z (verify_q ok12 ok13) (verify_q (verify_z ok14 ok15) (verify_z ok16 ok17))) (verify_z (verify_q ok18 ok19) (verify_q (verify_z ok20 ok21) (verify_z ok22 ok23)))))
 
 end ChenLin.GramDataHigh7
 end
@@ -10453,6 +8670,7 @@ end
 -- Project module GramFinite
 section
 
+/-! Complete finite ranges above length three, for both orientations. -/
 namespace ChenLin.GramFinite
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower ChenLin.PurePath
   ChenLin.ShortBlock ChenLin.GramRate ChenLin.GramCells
@@ -10503,6 +8721,8 @@ end
 -- Project module FlipThreshold
 section
 
+/-! The exact asymptotic direction-flip threshold in Chen and Lin,
+Problem 6.2, for homomorphisms into all finite nonempty tournaments. -/
 
 namespace ChenLin.ThresholdAssembly
 open ChenLin.FiniteHost ChenLin.FiniteMode ChenLin.SegmentLower
@@ -10512,6 +8732,8 @@ private theorem low_interval {n : ℕ} (h4 : 4≤n) (h9 : n≤9) :
     0 < shortFloor n ∧ (domainLo false n : ℝ) = shortFloor n := by
   interval_cases n <;> norm_num [shortFloor, domainLo, lower]
 
+/-- Both variance ranges required by the segment argument follow from
+the ten rational Gram certificates for these six lengths. -/
 theorem finite_estimates : FiniteEstimates := by
   intro V _ _ K hc hr
   constructor
@@ -10529,6 +8751,8 @@ end ChenLin.ThresholdAssembly
 
 namespace ChenLin.PathThreshold
 
+/-- Chen–Lin 6.2, with the strict flip budget in `f` and all finite
+tournaments in `TAS`. -/
 theorem exact_liminf : Filter.liminf ratio Filter.atTop = (1-4/Real.pi^2)/2 :=
   ThresholdAssembly.answer_of_finite ThresholdAssembly.finite_estimates
 

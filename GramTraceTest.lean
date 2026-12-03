@@ -50,9 +50,10 @@ theorem trace_estimate {K : Kernel V} (hc : ∀i j,K i j+K j i=2)
     let fwd := List.replicate (n+1) true
     let back := List.replicate (n+1) false
     let p := (runFields q M back).2
-    let l := (runFields q M (back++fwd)).1
+    let (l,pf) := runFields q M fwd
     energy (applyWord K fwd u) ≤
-      ((1-q*l)+q*gram M p p+(β^n*(1-2*q)+2*q*mixedTrace q M n+q^2*corrGram q M n))*energy u := by
+      ((1-q*l)^2+q*gram M pf pf+q*gram M p p+
+        (β^n*(1-2*q)+2*q*mixedTrace q M n+q^2*corrGram q M n))*energy u := by
   let q := degreeVariance K
   let M := moments K
   let fwd := List.replicate (n+1) true
@@ -69,41 +70,50 @@ theorem trace_estimate {K : Kernel V} (hc : ∀i j,K i j+K j i=2)
   have hback : adj fwd=back := by simp [adj,fwd,back]
   have hE : energy (center (rooted K back)) = q*gram M (runFields q M back).2 (runFields q M back).2 :=
     fields_energy hc hq back
+  have hf : density K (back++fwd) =
+      (1-q*(runFields q M fwd).1)^2+
+        q*gram M (runFields q M fwd).2 (runFields q M fwd).2 := by
+    rw [← hback,← energy_one_output,split_energy]
+    change (density K fwd)^2+energy (fun i=>rooted K fwd i-density K fwd)=_
+    rw [fields_energy hc hq,fields_mean hc hq]
   dsimp only [D] at h
-  rw [hback,hE,fields_mean hc hq] at h
+  rw [hback,hE,hf] at h
   dsimp only
-  change energy (applyWord K fwd u) ≤ ((1-q*_)+q*_+d)*energy u
+  change energy (applyWord K fwd u) ≤ ((1-q*_)^2+q*_+q*_+d)*energy u
   apply h.trans_eq
   dsimp only [q,M]; ring
 
 end
 
 def estimateI (Q B : I) (M : ℕ → I) (n : ℕ) : I :=
-  let back := List.replicate (n+1) false
   let front := List.replicate (n+1) true
   let rows := fun k => (fieldsI Q M (List.replicate k false)).2
   let p := rows (n+1)
-  let l := (fieldsI Q M (back++front)).1
-  (1-Q*l)+Q*gramI M p p + (B^n*(1-2*Q)+2*Q*traceI M rows n+square Q*corrI M rows n)
+  let (l,pf) := fieldsI Q M front
+  square (1-Q*l)+Q*gramI M pf pf+Q*gramI M p p +
+    (B^n*(1-2*Q)+2*Q*traceI M rows n+square Q*corrI M rows n)
 
 theorem estimate_has {Q B : I} {M : ℕ→I} {q β : ℝ} {μ : ℕ→ℝ}
     (hQ : Q.Has q) (hB : B.Has β) (hM : ∀i,(M i).Has (μ i)) (n : ℕ) :
     let back := List.replicate (n+1) false
     let front := List.replicate (n+1) true
     let p := (runFields q μ back).2
-    let l := (runFields q μ (back++front)).1
+    let (l,pf) := runFields q μ front
     (estimateI Q B M n).Has
-      ((1-q*l)+q*gram μ p p+(β^n*(1-2*q)+2*q*mixedTrace q μ n+q^2*corrGram q μ n)) := by
+      ((1-q*l)^2+q*gram μ pf pf+q*gram μ p p+
+        (β^n*(1-2*q)+2*q*mixedTrace q μ n+q^2*corrGram q μ n)) := by
   let rows := fun k => (fieldsI Q M (List.replicate k false)).2
   have hr (k : ℕ) : Rel (rows k) (rowCoeffs q μ k) := (fields_has hQ hM _).2
   have htwo : (2:I).Has 2 := by change (integer 2).Has 2; simpa only [Int.cast_ofNat] using integer_has 2
-  exact add_has (add_has (sub_has one_has (mul_has hQ (fields_has hQ hM _).1))
-    (mul_has hQ (gram_has hM (hr _) (hr _))))
+  have hfront := fields_has hQ hM (List.replicate (n+1) true)
+  exact add_has (add_has (add_has (square_has (sub_has one_has (mul_has hQ hfront.1)))
+    (mul_has hQ (gram_has hM hfront.2 hfront.2))) (mul_has hQ (gram_has hM (hr _) (hr _))))
     (add_has (add_has (mul_has (pow_has hB n) (sub_has one_has (mul_has htwo hQ)))
       (mul_has (mul_has htwo hQ) (trace_has hM hr n))) (mul_has (square_has hQ) (corr_has hM hr n)))
 
 #print axioms trace_estimate
 #print axioms estimate_has
 end ChenLin.GramTraceTest
+
 
 
