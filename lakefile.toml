@@ -1,6 +1,6 @@
 name = "chenLinThreshold"
 version = "0.1.0"
-defaultTargets = ["FlipThresholdUpper", "HighVarianceMeans", "ShortBlockFinite"]
+defaultTargets = ["ThresholdAssembly", "GramMomentDomain"]
 
 [[require]]
 name = "mathlib"
@@ -63,3 +63,81 @@ name = "ShortBlockFinite"
 
 [[lean_lib]]
 name = "ShortBlockOperator"
+
+[[lean_lib]]
+name = "GramMoments"
+
+[[lean_lib]]
+name = "GramSchur"
+
+[[lean_lib]]
+name = "GramCompression"
+
+[[lean_lib]]
+name = "MomentResolvent"
+
+[[lean_lib]]
+name = "GeometricMajorant"
+
+[[lean_lib]]
+name = "SpectralChannels"
+
+[[lean_lib]]
+name = "GramMomentDomain"
+
+[[lean_lib]]
+name = "FrozenBoxBase"
+
+[[lean_lib]]
+name = "FrozenBoxOps"
+
+[[lean_lib]]
+name = "FrozenBoxTables"
+
+[[lean_lib]]
+name = "FrozenBoxSound"
+
+[[lean_lib]]
+name = "FrozenBoxCheck"
+
+[[lean_lib]]
+name = "HighVarianceSegments"
+
+[[lean_lib]]
+name = "LongBoxInequalities"
+
+[[lean_lib]]
+name = "LongBlockTransfer"
+
+[[lean_lib]]
+name = "TripleContraction"
+
+[[lean_lib]]
+name = "TripleTransfer"
+
+[[lean_lib]]
+name = "RationalBox"
+
+[[lean_lib]]
+name = "LongBoxRates"
+
+[[lean_lib]]
+name = "LongChannelBoxes"
+
+[[lean_lib]]
+name = "LongBoxRow"
+
+[[lean_lib]]
+name = "LongRowTransfer"
+
+[[lean_lib]]
+name = "LongBoxData"
+
+[[lean_lib]]
+name = "LongBoxTable"
+
+[[lean_lib]]
+name = "ThresholdAssembly"
+
+[[lean_lib]]
+name = "HighShortTransfer"

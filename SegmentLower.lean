@@ -16,14 +16,14 @@ def applyWord (K : V → V → ℝ) : List Bool → (V → ℝ) → V → ℝ
   | b::w, f => fun i => avg fun j => step K b i j * applyWord K w f j
 
 omit [Nonempty V] in
-private theorem apply_append (K : V → V → ℝ) (u v : List Bool) (f : V → ℝ) :
+theorem apply_append (K : V → V → ℝ) (u v : List Bool) (f : V → ℝ) :
     applyWord K (u++v) f = applyWord K u (applyWord K v f) := by
   induction u with
   | nil => rfl
   | cons b u ih => simp [applyWord, ih]
 
 omit [Nonempty V] in
-private theorem apply_one (K : V → V → ℝ) (w : List Bool) :
+theorem apply_one (K : V → V → ℝ) (w : List Bool) :
     applyWord K w (fun _ => 1) = rooted K w := by
   induction w with
   | nil => rfl
@@ -189,6 +189,7 @@ theorem liminf_lower_of_segments {s : ℝ} (hs : s ∈ Set.Ioc 0 1)
 #print axioms liminf_lower_of_segments
 end
 end ChenLin.SegmentLower
+
 
 
 

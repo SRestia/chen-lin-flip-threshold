@@ -25,26 +25,26 @@ theorem cauchy_sq (u v : V → ℝ) : (pair u v)^2 ≤ energy u * energy v := by
   exact Finset.sum_mul_sq_le_sq_mul_sq _ _ _
 
 omit [Nonempty V] in
-private theorem psymm (u v : V → ℝ) : pair u v = pair v u := by
+theorem psymm (u v : V → ℝ) : pair u v = pair v u := by
   simp only [pair]; simp_rw [mul_comm]
 
 omit [Nonempty V] in
-private theorem padd (u v w : V → ℝ) : pair (fun i => u i+v i) w = pair u w+pair v w := by
+theorem padd (u v w : V → ℝ) : pair (fun i => u i+v i) w = pair u w+pair v w := by
   simp [pair, add_mul]
 
 omit [Nonempty V] in
-private theorem pscale (a : ℝ) (u v : V → ℝ) : pair (fun i => a*u i) v = a*pair u v := by
+theorem pscale (a : ℝ) (u v : V → ℝ) : pair (fun i => a*u i) v = a*pair u v := by
   simp [pair, mul_assoc]
 
 omit [Nonempty V] in
-private theorem expand_energy (a b : ℝ) (u v : V → ℝ) :
+theorem expand_energy (a b : ℝ) (u v : V → ℝ) :
     energy (fun i => a*u i+b*v i) = a^2*energy u + 2*a*b*pair u v + b^2*energy v := by
   have hf (i : V) : (a*u i+b*v i)*(a*u i+b*v i) =
       a^2*(u i*u i) + 2*a*b*(u i*v i)+b^2*(v i*v i) := by ring
   unfold energy pair
   simp_rw [hf, avg_add, avg_scale]
 
-private theorem energy_const_add (a : ℝ) (u : V → ℝ) (hu : avg u = 0) :
+theorem energy_const_add (a : ℝ) (u : V → ℝ) (hu : avg u = 0) :
     energy (fun i => a+u i) = a^2 + energy u := by
   have hf (i : V) : (a+u i)*(a+u i) = a^2 + 2*a*u i + u i*u i := by ring
   simp only [energy,pair]
@@ -54,7 +54,7 @@ def CenteredBound (K : Kernel V) (A : ℝ) : Prop :=
   ∀ v : V → ℝ, avg v = 0 → energy (applyK (block K) v) ≤ A*energy v
 
 omit [Nonempty V] in
-private theorem bias_energy (K : Kernel V) : energy (bias K) = degreeVariance K := by
+theorem bias_energy (K : Kernel V) : energy (bias K) = degreeVariance K := by
   simp [energy,pair,bias,degreeVariance,pow_two]
 
 theorem first_block_energy {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
@@ -125,11 +125,11 @@ theorem first_block_energy {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
   nlinarith only [hmix2,ht,hBn]
 
 omit [Nonempty V] in
-private theorem paddr (w u v : V → ℝ) : pair w (fun i => u i+v i) = pair w u+pair w v := by
+theorem paddr (w u v : V → ℝ) : pair w (fun i => u i+v i) = pair w u+pair w v := by
   simp [pair, mul_add]
 
 omit [Nonempty V] in
-private theorem pscaler (a : ℝ) (u v : V → ℝ) : pair u (fun i => a*v i) = a*pair u v := by
+theorem pscaler (a : ℝ) (u v : V → ℝ) : pair u (fun i => a*v i) = a*pair u v := by
   simp only [pair, mul_left_comm (u _) a, avg_scale]
 
 def gramVector (K : Kernel V) : V → ℝ :=
@@ -217,17 +217,17 @@ private theorem split_pair (r s : ℝ) (v u : V → ℝ) (hv : avg v=0) (hu : av
   simp_rw [hx,avg_add,avg_scale,avg_const,hv,hu,mul_zero,add_zero]
 
 omit [Nonempty V] in
-private theorem ksplit (K : Kernel V) (r : ℝ) (u v : V → ℝ) :
+theorem ksplit (K : Kernel V) (r : ℝ) (u v : V → ℝ) :
     applyK K (fun j => r*u j+v j) = fun i => r*applyK K u i+applyK K v i := by
   funext i
   simp [applyK, mul_add, mul_left_comm (K i _) r]
 
-private theorem abs_pair_le (u v : V → ℝ) : |pair u v| ≤ rms u * rms v := by
+theorem abs_pair_le (u v : V → ℝ) : |pair u v| ≤ rms u * rms v := by
   have h := cauchy_sq u v
   have he : (rms u*rms v)^2 = energy u*energy v := by rw [mul_pow,rms_sq,rms_sq]
   exact abs_le_of_sq_le_sq (by rwa [he]) (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
 
-private theorem rms_linear (s : ℝ) (u v : V → ℝ) :
+theorem rms_linear (s : ℝ) (u v : V → ℝ) :
     rms (fun i => s*u i+v i) ≤ |s| * rms u+rms v := by
   have hx := expand_energy s 1 u v
   simp only [one_mul,one_pow,mul_one] at hx
@@ -413,14 +413,14 @@ theorem second_block_energy {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
   apply le_trans _ hgr
   linarith only [hcross,hu2]
 
-private theorem transpose_bias {K : Kernel V} (hc : ∀ i j, K i j+K j i=2) (i : V) :
+theorem transpose_bias {K : Kernel V} (hc : ∀ i j, K i j+K j i=2) (i : V) :
     bias (fun x y => K y x) i = -bias K i := by
   have hh : avg (fun j => K i j + K j i) = 2 := by simp_rw [hc]; simp
   rw [avg_add] at hh
   change avg (fun j => K j i)-1 = -(avg (K i)-1)
   linarith
 
-private theorem transpose_variance {K : Kernel V} (hc : ∀ i j, K i j+K j i=2) :
+theorem transpose_variance {K : Kernel V} (hc : ∀ i j, K i j+K j i=2) :
     degreeVariance (fun x y => K y x) = degreeVariance K := by
   change avg (fun i => (bias (fun x y => K y x) i)^2) = avg (fun i => (bias K i)^2)
   simp_rw [transpose_bias hc, neg_sq]
@@ -484,6 +484,7 @@ theorem short_segments {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2)
 #print axioms first_block_energy
 end
 end ChenLin.ShortBlock
+
 
 
 

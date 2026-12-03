@@ -1,0 +1,15 @@
+project revision 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+mathlib revision 0df444a360eaa60ab8c11dca51a86af692955474
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+e83189e109bfc5d625ed25f13593b3c254b4c2b85ae06793ac531fca701ac302  FrozenBoxBase.lean
+770c3c4d744f2cc1b964a81f7f9f04f8814697afa7589ca970a364c7fececff3  FrozenBoxOps.lean
+055aa2c2f3403dc26507d02914e9243a2e4c35f79570009468a8bcff01a6f39e  FrozenBoxTables.lean
+c14c933d5e0d0e185aa777202a78f6b34aae870a5c1eda42ca9b0c510c17ddac  FrozenBoxSound.lean
+7b24b91ac27cf6f6ea0d047d0883c7480e7e586d4cb139bd63281a749f7e52d7  FrozenBoxCheck.lean
+'ChenLin.FrozenBox.check_box0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChenLin.FrozenBox.check_box1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChenLin.FrozenBox.check_box2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChenLin.FrozenBox.check_box3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChenLin.FrozenBox.check_box4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChenLin.FrozenBox.rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Five table checks, rectangle coverage and real recurrence soundness verified.

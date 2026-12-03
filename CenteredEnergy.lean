@@ -11,29 +11,29 @@ variable {V : Type*} [Fintype V] [Nonempty V]
 def hs (F G : Kernel V) : ℝ := avg fun i => avg fun j => F i j * G i j
 def outer (u v : V → ℝ) : Kernel V := fun i j => u i * v j
 
-private theorem hs_comm (F G : Kernel V) : hs F G = hs G F := by
+theorem hs_comm (F G : Kernel V) : hs F G = hs G F := by
   unfold hs
   simp only [mul_comm]
 
-private theorem hs_sub (F G H : Kernel V) : hs (F-G) H = hs F H-hs G H := by
+theorem hs_sub (F G H : Kernel V) : hs (F-G) H = hs F H-hs G H := by
   simp only [hs, Pi.sub_apply, sub_mul, avg_sub]
 
-private theorem hs_add (F G H : Kernel V) : hs (F+G) H = hs F H+hs G H := by
+theorem hs_add (F G H : Kernel V) : hs (F+G) H = hs F H+hs G H := by
   simp only [hs, Pi.add_apply, add_mul, avg_add]
 
-private theorem hs_scale (c : ℝ) (F G : Kernel V) : hs (c • F) G = c*hs F G := by
+theorem hs_scale (c : ℝ) (F G : Kernel V) : hs (c • F) G = c*hs F G := by
   simp only [hs, Pi.smul_apply, smul_eq_mul, mul_assoc, avg_scale]
 
-private theorem hs_square_nonneg (F : Kernel V) : 0 ≤ hs F F :=
+theorem hs_square_nonneg (F : Kernel V) : 0 ≤ hs F F :=
   average_nonneg fun i => average_nonneg fun j => mul_self_nonneg _
 
-private theorem outer_outer (u v w z : V → ℝ) :
+theorem outer_outer (u v w z : V → ℝ) :
     hs (outer u v) (outer w z) = pair u w * pair v z := by
   have h (i j : V) : outer u v i j * outer w z i j = (u i * w i)*(v j * z j) := by
     unfold outer; ring
   simp only [hs, h, avg_scale, avg_right, pair]
 
-private theorem hs_outer (K : Kernel V) (u v : V → ℝ) :
+theorem hs_outer (K : Kernel V) (u v : V → ℝ) :
     hs K (outer u v) = pair u (applyK K v) := by
   have h (i j : V) : K i j * outer u v i j = u i * (K i j * v j) := by unfold outer; ring
   simp only [hs, h, avg_scale, pair, applyK]
@@ -41,12 +41,12 @@ private theorem hs_outer (K : Kernel V) (u v : V → ℝ) :
 private theorem pair_comm (u v : V → ℝ) : pair u v = pair v u := by
   unfold pair; simp only [mul_comm]
 
-private theorem hs_sq_sub (F G : Kernel V) :
+theorem hs_sq_sub (F G : Kernel V) :
     hs (F-G) (F-G) = hs F F-2*hs F G+hs G G := by
   rw [hs_sub,hs_comm F (F-G),hs_comm G (F-G),hs_sub,hs_sub,hs_comm G F]
   ring
 
-private theorem hs_sq_add (F G : Kernel V) :
+theorem hs_sq_add (F G : Kernel V) :
     hs (F+G) (F+G) = hs F F+2*hs F G+hs G G := by
   rw [hs_add,hs_comm F (F+G),hs_comm G (F+G),hs_add,hs_add,hs_comm G F]
   ring

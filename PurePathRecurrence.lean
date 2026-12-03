@@ -149,12 +149,12 @@ theorem block_adjoint {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2) (u v : V 
   have he (i : V) : (-v i) * applyK (block K) u i = (-1 : ℝ)*(applyK (block K) u i * v i) := by ring
   simp_rw [he, avg_scale, neg_one_mul]
 
-private theorem applyK_add (K : Kernel V) (u v : V → ℝ) :
+theorem applyK_add (K : Kernel V) (u v : V → ℝ) :
     applyK K (fun j => u j + v j) = fun i => applyK K u i + applyK K v i := by
   funext i
   simp [applyK,mul_add]
 
-private theorem applyK_scale (K : Kernel V) (a : ℝ) (v : V → ℝ) :
+theorem applyK_scale (K : Kernel V) (a : ℝ) (v : V → ℝ) :
     applyK K (fun j => a * v j) = fun i => a * applyK K v i := by
   funext i
   simp only [applyK, mul_left_comm (K i _) a,avg_scale]
@@ -196,7 +196,7 @@ def history (K : Kernel V) (v : V → ℝ) : ℕ → V → ℝ
   | 0 => fun _ => 0
   | n+1 => fun i => ∑ r ∈ Finset.range (n+1), mass K (n-r) * powerVector (block K) v r i
 
-private theorem applyK_sum {ι : Type*} (K : Kernel V) (t : Finset ι) (v : ι → V → ℝ) :
+theorem applyK_sum {ι : Type*} (K : Kernel V) (t : Finset ι) (v : ι → V → ℝ) :
     applyK K (fun j => ∑ r ∈ t, v r j) = fun i => ∑ r ∈ t, applyK K (v r) i := by
   classical
   funext i

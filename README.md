@@ -33,7 +33,11 @@ lake build
 
 `ChenLin.PathThreshold.liminf_upper` in [FlipThresholdUpper.lean](FlipThresholdUpper.lean) is the unconditional upper bound. Its proof passes from finite cyclic spectra to oriented words and then realizes strict violations in ordinary finite tournaments. The threshold and its quantifiers appear in [PathThreshold.lean](PathThreshold.lean). The lower-bound work includes the reduction to consistently directed segments, the regular-host case, centered recurrences, and bounds that propagate a finite set of estimates to all longer segments. [Segment reduction](SegmentLower.lean) · [Recurrence](PurePathRecurrence.lean) · [Long-segment bound](HighVarianceTail.lean)
 
-Write $q$ for the variance of the normalized row degrees. For $q\leq 1/4$, Lean proves that consecutive means on a consistently directed path have ratio between $(1+\sqrt{1-4q})/2$ and 1. For $q\geq5/16$, an eight-edge cutoff gives the required operator bound at every length at least eight. For $0<q\leq0.23$, the operator bound is also proved for segment lengths one and two. The finite weighted skew-kernel norm bound $2/\pi$ is proved separately. [Mean recurrence and moment inequalities](MassRatios.lean) · [Eight-edge cutoff](HighVarianceMeans.lean) · [Two short segments](ShortBlockFinite.lean) · [Sharp norm and attribution](skew-kernel-audit.md)
+The lower-bound development proves the required operator estimate for **every finite host and every consistently directed segment of length at least ten**. For degree variance at least $0.23$, it holds from length eight. The sharp weighted skew-kernel norm $2/\pi$, the transfer from path means to segment norms, and the continuous parameter ranges in the 39-row and five-box computations all have kernel proofs. [Assembly and remaining short cases](ThresholdAssembly.lean) · [Long-segment rows](LongBoxTable.lean) · [High-variance theorem](HighVarianceSegments.lean) · [Sharp norm and attribution](skew-kernel-audit.md)
+
+The kernel also checks segment lengths one, two and three in all hosts. The statement `FiniteEstimates` lists the remaining ranges for short lengths four to nine used by `answer_of_finite`. [Three-edge proof](TripleTransfer.lean) · [Low-variance one- and two-edge proof](ShortBlockFinite.lean) · [High-variance one- and two-edge proof](HighShortTransfer.lean)
+
+The upstream catalog proposal for this exact question is open for review. [Open Math Agents proposal #185716](https://github.com/lefttosolve2/open-math-agents/pull/185716)
 
 ## Attribution
 

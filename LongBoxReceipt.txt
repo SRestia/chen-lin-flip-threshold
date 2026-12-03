@@ -1,0 +1,10 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+mathlib revision 0df444a360eaa60ab8c11dca51a86af692955474
+0428f81f1867800aa75820059830a43d710f51d45f44aeeb561bf4486f7c5697  LongBoxRow.lean
+4d41a4cd685a1a1656bb98931e1b9e5182b9e7234fb90e600d358bf37c46ef5b  LongBoxData.lean
+98f716c96f2f6e0793c9e634f5452c7488b756d914aacbbc29bafe0edcfd1c95  LongBoxTable.lean
+'ChenLin.LongBoxTable.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChenLin.LongBoxTable.linked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChenLin.LongBoxTable.row_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChenLin.LongBoxTable.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+Verified 39 rows, all real bounds, and coverage of [0, 23/100].

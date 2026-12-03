@@ -48,7 +48,7 @@ theorem moment_logconvex {K : Kernel V} (hc : ∀ i j, K i j + K j i = 2) (j : �
   unfold discrim at hd
   nlinarith only [hd]
 
-private theorem sum_even_terms (a b : ℕ → ℝ) (he : ∀ j, a (2*j) = b j)
+theorem sum_even_terms (a b : ℕ → ℝ) (he : ∀ j, a (2*j) = b j)
     (ho : ∀ j, a (2*j+1) = 0) (n : ℕ) :
     ∑ i ∈ Finset.range (n+1), a i = ∑ j ∈ Finset.range (n/2+1), b j := by
   have h (k : ℕ) : ∑ i ∈ Finset.range (2*k), a i = ∑ j ∈ Finset.range k, b j := by
@@ -74,7 +74,7 @@ theorem mass_difference_alternating {K : Kernel V} (hc : ∀ i j, K i j + K j i 
   · intro j
     rw [(power_pair_parity hc (bias K) j).2,mul_zero]
 
-private theorem alternating_bounds (N : ℕ) (t : ℕ → ℝ)
+theorem alternating_bounds (N : ℕ) (t : ℕ → ℝ)
     (hpos : ∀ j, j ≤ N → 0 ≤ t j)
     (hdec : ∀ j, j < N → t (j+1) ≤ t j) :
     0 ≤ ∑ j ∈ Finset.range (N+1), (-1:ℝ)^j * t j ∧

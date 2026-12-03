@@ -107,7 +107,7 @@ def edgeKernel (K : V → V → ℝ) (b : Bool) : ℕ → V → V → ℝ
   | t+1 => fun i j => avg fun z => step K b i z * edgeKernel K b t z j
 
 omit [Nonempty V] in
-private theorem matrix_assoc (K L : V → V → ℝ) (f : V → ℝ) (i : V) :
+theorem matrix_assoc (K L : V → V → ℝ) (f : V → ℝ) (i : V) :
     avg (fun j => (avg fun z => K i z * L z j) * f j) =
       avg (fun z => K i z * avg (fun j => L z j * f j)) := by
   have hx (j : V) : (avg fun z => K i z * L z j) * f j =
@@ -262,6 +262,7 @@ theorem all_high_blocks {K : V → V → ℝ} (h : ∀ i j, K i j ∈ Set.Icc 0 
 #print axioms power_schur
 end
 end ChenLin.GeometricTail
+
 
 
 

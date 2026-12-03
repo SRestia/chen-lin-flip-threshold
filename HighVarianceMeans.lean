@@ -18,6 +18,28 @@ theorem mean_eq_mass (K : Kernel V) (n : ℕ) : mean K true n = mass K n := by
     | succ t ih => simp [power,ih,profile,List.replicate_succ,applyWord]
   exact congrArg avg (h n)
 
+theorem mass_mem_unit {K : Kernel V} (hr : ∀ i j, K i j ∈ Set.Icc 0 2)
+    (hc : ∀ i j, K i j + K j i = 2) (hq : 1/4 ≤ degreeVariance K) (n : ℕ) :
+    mass K n ∈ Set.Icc 0 1 := by
+  have hpos (j : ℕ) (i : V) : 0 ≤ profile K j i := by
+    induction j generalizing i with
+    | zero => exact zero_le_one
+    | succ j ih =>
+      change 0 ≤ applyWord K (List.replicate (j+1) true) (fun _ => 1) i
+      rw [List.replicate_succ]
+      exact average_nonneg fun k => mul_nonneg (hr i k).1 (ih k)
+  refine ⟨average_nonneg (hpos n),?_⟩
+  obtain ⟨h0,h1,h2,h3⟩ := initial_masses hc
+  cases n with
+  | zero => exact h0.le
+  | succ n =>
+    rw [←mean_eq_mass]
+    have hm := geometric_of_prefix hr true (r := 1) (N := 4) (by norm_num) (by norm_num)
+    have hp (j : ℕ) (hj : 0<j) (h4 : j<4) : mean K true j ≤ (1:ℝ)^(j-1) := by
+      rw [mean_eq_mass,one_pow]; interval_cases j <;> linarith
+    have hcut : 2*mean K true (4-1) ≤ (1:ℝ)^4 := by rw [mean_eq_mass]; norm_num; linarith
+    simpa using hm hp hcut (n+1) (by omega)
+
 private theorem prefix_eight {K : Kernel V} (hr : ∀ i j, K i j ∈ Set.Icc 0 2)
     (hc : ∀ i j, K i j + K j i = 2) (hq : 5/16 ≤ degreeVariance K) :
     (∀ j, 0<j → j<8 → mass K j ≤ (0.798:ℝ)^(j-1)) ∧
