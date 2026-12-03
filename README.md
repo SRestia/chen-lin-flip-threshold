@@ -33,6 +33,8 @@ lake build
 
 `ChenLin.PathThreshold.liminf_upper` in [FlipThresholdUpper.lean](FlipThresholdUpper.lean) is the unconditional upper bound. Its proof passes from finite cyclic spectra to oriented words and then realizes strict violations in ordinary finite tournaments. The threshold and its quantifiers appear in [PathThreshold.lean](PathThreshold.lean). The lower-bound work includes the reduction to consistently directed segments, the regular-host case, centered recurrences, and bounds that propagate a finite set of estimates to all longer segments. [Segment reduction](SegmentLower.lean) · [Recurrence](PurePathRecurrence.lean) · [Long-segment bound](HighVarianceTail.lean)
 
+Write $q$ for the variance of the normalized row degrees. For $q\leq 1/4$, Lean proves that consecutive means on a consistently directed path have ratio between $(1+\sqrt{1-4q})/2$ and 1. For $q\geq5/16$, an eight-edge cutoff gives the required operator bound at every length at least eight. For $0<q\leq0.23$, the operator bound is also proved for segment lengths one and two. The finite weighted skew-kernel norm bound $2/\pi$ is proved separately. [Mean recurrence and moment inequalities](MassRatios.lean) · [Eight-edge cutoff](HighVarianceMeans.lean) · [Two short segments](ShortBlockFinite.lean) · [Sharp norm and attribution](skew-kernel-audit.md)
+
 ## Attribution
 
 Hao Chen and Yupeng Lin posed the exact-value question and proved the $1/1665$ asymptotic lower bound. A separate trureturing development addresses Question 6.1, the existence of a limit. SRestia is publishing this computational research manuscript and its AI-assisted derivations for independent inspection. The manuscript uses the sharp skew-kernel norm bound and the directed-path result identified in its references.

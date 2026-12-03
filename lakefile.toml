@@ -1,6 +1,6 @@
 name = "chenLinThreshold"
 version = "0.1.0"
-defaultTargets = ["FlipThresholdUpper", "CenteredEnergy", "HighVarianceTail"]
+defaultTargets = ["FlipThresholdUpper", "HighVarianceMeans", "ShortBlockFinite"]
 
 [[require]]
 name = "mathlib"
@@ -48,3 +48,18 @@ name = "HighVarianceTail"
 
 [[lean_lib]]
 name = "CenteredEnergy"
+
+[[lean_lib]]
+name = "MassRatios"
+
+[[lean_lib]]
+name = "SkewKernelNorm"
+
+[[lean_lib]]
+name = "HighVarianceMeans"
+
+[[lean_lib]]
+name = "ShortBlockFinite"
+
+[[lean_lib]]
+name = "ShortBlockOperator"
