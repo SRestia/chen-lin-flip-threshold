@@ -21,8 +21,8 @@
 \begin{abstract}
 Let \(f(n)\) be the largest integer \(m\in[0,n]\) such that every orientation of the
 \(n\)-edge path with fewer than \(m\) changes of direction is tournament
-anti-Sidorenko. On 3 December 2026, Hao Chen released the authors' Lean~4 proof and a
-paper draft. We independently recover the exact value, prove \(f(n)=(1-4/\pi^2)n/2+O(1)\), and provide a complete Lean~4
+anti-Sidorenko. Chen and Lin had already determined the exact threshold when we
+independently derived it. We prove \(f(n)=(1-4/\pi^2)n/2+O(1)\), and provide a complete Lean~4
 formalization of the lower-limit equality in Problem~6.2.
 The lower bound compares every consistently directed block with a geometric
 rate depending only on the degree variance of the host. Two short block
@@ -38,9 +38,11 @@ tournament \(T\), where \(t\) counts homomorphisms divided by
 \(|V(T)|^{n+1}\). Chen and Lin prove a sufficient bound \(n\ge1665r+1454\)
 in terms of the number \(r\) of flips and ask for the exact lower limit of
 \(f(n)/n\) \cite{chenlin}. The trureturing project and Ma and Zhang previously proved
-convergence in Question~6.1 \cite{trure,mazhang}. On 3 December 2026, Hao Chen released the authors' Lean~4 proof and paper draft \cite{chenrelease}.
-Here we give an independent derivation and a complete Lean~4 proof of the
-lower-limit equality.
+convergence in Question~6.1 \cite{trure,mazhang}. Chen and Lin had already obtained the exact value for Problem~6.2.
+Their result was still unpublished when this project independently derived the same
+threshold and wrote and checked its own Lean~4 proof of the lower-limit equality.
+On 3 December 2026, Hao Chen publicly released the authors' Lean~4 proof
+and paper draft \cite{chenrelease}.
 
 \begin{theorem}\label{thm}
 Put \(a=4/\pi^2,\ \theta=(1-a)/2,\ P=1/\theta,\ c=1/(1+a)\).

@@ -1,5 +1,7 @@
 # Rebuild the Chen–Lin standalone proofs
 
+These instructions reproduce this project’s independently written Lean proofs. Chen and Lin had already obtained the result when the project independently derived the same threshold. Hao Chen publicly released the authors’ own Lean 4 proof and paper draft on December 3, 2026. [Authors’ public release](https://github.com/mathsch1997/Mathematics-proofs-leans/commit/1ecbe948292030678eedc4f56d781ca6c966455e)
+
 Run the following commands from the repository root with Python 3.10 or later, Git, the pinned Lean 4.33.1 toolchain and a mathlib checkout with its compiled dependency caches. Set `MATHLIB_DIR` to that checkout.
 
 ## Exact threshold

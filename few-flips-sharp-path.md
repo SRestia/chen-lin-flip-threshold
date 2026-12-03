@@ -5,7 +5,7 @@
 $$\frac15\le\liminf_n\frac{f(n)}n\le\limsup_n\frac{f(n)}n
 \le\frac{1-4/\pi^2}{2}<0.298.$$
 
-Chen 与 Lin 定理 1.3 给出的充分条件为 $n\ge1665r+1454$。其问题 6.2 的精确下极限仍有缺口。另一个公开项目给出了极限存在的反射放大论证，本文的上下界均可独立使用。[Chen–Lin 原文](https://arxiv.org/html/2609.14655v1#S6) · [反射放大与收敛](https://the-omega-institute.github.io/trureturing-mdbook/Blueprint/D5/S3/Combinatorics/ExtremalDensity/ChenLinFlipLimit.html)
+Chen 与 Lin 定理 1.3 给出的充分条件为 $n\ge1665r+1454$。本笔记记录早期得到的部分界；本项目后续独立推导的精确值及原作者的优先情况见[完整推导](flip-limit-exact.md)。另一个公开项目给出了极限存在的反射放大论证。[Chen–Lin 原文](https://arxiv.org/html/2609.14655v1#S6) · [反射放大与收敛](https://the-omega-institute.github.io/trureturing-mdbook/Blueprint/D5/S3/Combinatorics/ExtremalDensity/ChenLinFlipLimit.html)
 
 写 $K=J+A$，$B=PAP$，$d=A1$，$q=\int d^2$，$P=I-J$。令 $\alpha_j=\int K^j1$。以下 $R$ 为当前偏差区间上的几何衰减底，$\alpha_j\le R^{j-1}$。
 

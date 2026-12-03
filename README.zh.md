@@ -1,6 +1,6 @@
 # Chen–Lin 问题 6.2 · 证明与复核
 
-2026 年 12 月 3 日，Hao Chen 在公开仓库上传了问题 6.2 的 Lean 4 形式化证明和论文草稿。本项目独立重新发现了同一精确值，并独立完成了 Lean 4 形式化。[作者的公开提交](https://github.com/mathsch1997/Mathematics-proofs-leans/commit/1ecbe948292030678eedc4f56d781ca6c966455e)
+Hao Chen 和 Yupeng Lin 先于本项目求出了问题 6.2 的精确值。本项目独立研究这道题时，作者的结果尚未公开。项目独立推导出同一数值，并自行编写和核验了完整的 Lean 4 证明。2026 年 12 月 3 日，Hao Chen 公开上传了作者自己的 Lean 4 证明和论文草稿。 [作者的公开提交](https://github.com/mathsch1997/Mathematics-proofs-leans/commit/1ecbe948292030678eedc4f56d781ca6c966455e)
 
 给一条有 \(n\) 条边的路径定向。相邻两条边在路径上的方向不同就算一次翻转。令 \(f(n)\) 是最大的整数 \(m\in[0,n]\)，使每一种少于 \(m\) 次翻转的定向在每个有限锦标赛中的同态密度都至多为 \(2^{-n}\)。本稿证明
 
@@ -32,5 +32,7 @@ python -I -S verify_flip_lower_independent.py
 第二条补验 \(2\le n\le99\) 的全部 98 个反例见证；\(n\ge100\) 的构造用正文中的统一误差界。第三条用有限维多项式递推直接计算上界的二阶系数。第四条独立实现了下界的高方差比较与全部 632 个小中方差区间的无限长尾阈值。有限 Gram 矩阵部分复核了推导并重跑原实现。
 
 上界中的任意有限方向词公式、奇偶窗口系数，以及正二阶系数推出足够小的非零实扰动均违反上界，已由 Lean 4.33.1 核验。在匹配的 Mathlib 工程执行 `lake env lean FlipWindowCoefficient.lean`。精确下极限的完整形式证明可由[独立单文件及内核回执](https://github.com/SRestia/chen-lin-flip-threshold/blob/main/submission/REBUILD.md)复建。[Lean 源码](FlipWindowCoefficient.lean) · [内核回执](flip-window-lean-audit.txt)
+
+SRestia 曾提交建题提案 #185716，后主动撤回，提案关闭且未合并。记录中有草案陈述、两种翻转定义的等价证明，以及上游检查器在本地提案分支接受该草案证明的回执。[已撤回的提案](https://github.com/lefttosolve2/open-math-agents/pull/185716) · [草案与检查回执](submission/review/README.md)
 
 这是用于外部审读的本地研究稿。清单中另有一道询问每一棵无向树是否都存在合适定向的猜想，其一般情形仍然开放。ZIP 内的 `SHA256SUMS.txt` 可核对每个归档文件的内容。
