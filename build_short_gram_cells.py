@@ -176,5 +176,5 @@ if __name__=='__main__':
             if args.output:
                 args.output.mkdir(parents=True,exist_ok=True)
                 file=args.output/('GramData'+case+'.lean')
-                file.write_text(render(t,high,tree),encoding='utf-8')
+                file.write_bytes(render(t, high, tree).encode("utf-8"))
 
