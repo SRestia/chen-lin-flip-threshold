@@ -1,6 +1,6 @@
 name = "chenLinThreshold"
 version = "0.1.0"
-defaultTargets = ["FlipWindowCoefficient"]
+defaultTargets = ["FlipThresholdUpper", "CenteredEnergy", "HighVarianceTail"]
 
 [[require]]
 name = "mathlib"
@@ -9,3 +9,42 @@ rev = "0df444a360eaa60ab8c11dca51a86af692955474"
 
 [[lean_lib]]
 name = "FlipWindowCoefficient"
+
+[[lean_lib]]
+name = "TwoBlockPerturbation"
+
+[[lean_lib]]
+name = "FiniteHostRealization"
+
+[[lean_lib]]
+name = "FiniteModePerturbation"
+
+[[lean_lib]]
+name = "PathThreshold"
+
+[[lean_lib]]
+name = "CyclicModeFrequency"
+
+[[lean_lib]]
+name = "SegmentLower"
+
+[[lean_lib]]
+name = "RegularSegments"
+
+[[lean_lib]]
+name = "PurePathRecurrence"
+
+[[lean_lib]]
+name = "CyclicModeRotation"
+
+[[lean_lib]]
+name = "FlipThresholdUpper"
+
+[[lean_lib]]
+name = "ShortGram"
+
+[[lean_lib]]
+name = "HighVarianceTail"
+
+[[lean_lib]]
+name = "CenteredEnergy"

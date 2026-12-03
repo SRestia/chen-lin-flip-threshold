@@ -4,7 +4,7 @@ This repository contains a research manuscript and reproduction materials for Ha
 
 $$\liminf_{n\to\infty} f(n)/n = (1-4/\pi^2)/2.$$
 
-It derives bounds within a constant of the same linear function for all lengths. The numerical certificates verify the finite inequalities used in its argument. The Lean files cover individual lemmas. The full theorem awaits independent review and a kernel-checked proof against an official target.
+The manuscript derives bounds within a constant of the same linear function for all lengths. Lean proves the full upper bound on the displayed liminf for the original finite-tournament definition. The lower-bound manuscript uses rational certificates for its finite inequalities. Its translation into Lean is in progress.
 
 [English manuscript](chen-lin-flip-threshold.pdf) · [TeX source](chen-lin-flip-threshold.tex) · [Chinese derivation and reproduction guide](README.zh.md)
 
@@ -27,10 +27,11 @@ The manifest covers the archived manuscript and its 25 companion files. The main
 The toolchain is Lean 4.33.1, with Mathlib pinned to commit `0df444a360eaa60ab8c11dca51a86af692955474`. From a clean checkout run
 
 ```sh
-lake update
 lake exe cache get
 lake build
 ```
+
+`ChenLin.PathThreshold.liminf_upper` in [FlipThresholdUpper.lean](FlipThresholdUpper.lean) is the unconditional upper bound. Its proof passes from finite cyclic spectra to oriented words and then realizes strict violations in ordinary finite tournaments. The threshold and its quantifiers appear in [PathThreshold.lean](PathThreshold.lean). The lower-bound work includes the reduction to consistently directed segments, the regular-host case, centered recurrences, and bounds that propagate a finite set of estimates to all longer segments. [Segment reduction](SegmentLower.lean) · [Recurrence](PurePathRecurrence.lean) · [Long-segment bound](HighVarianceTail.lean)
 
 ## Attribution
 
