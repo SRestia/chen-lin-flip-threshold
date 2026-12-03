@@ -1,0 +1,8 @@
+{
+  "source": "GitHub Git Trees API, lefttosolve2/open-math-agents",
+  "main_commit": "c7adc2f84afaee53cfb199098cc39a031c29505a",
+  "proposal_commit": "f13891e6a188ccb93ec05db5f94332f139604246",
+  "common_tools_tree": "3e951aefba1a5adc15699d4bc3a97925da514d05",
+  "common_data_tree": "aec07a153dc3cad64bddac60b64af57a3fb79aff",
+  "scope": "The tools and data directory entries in these two immutable trees had identical Git object IDs."
+}

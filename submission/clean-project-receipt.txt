@@ -1,0 +1,9 @@
+Fresh local Git clone with no prebuilt project modules. Only dependency caches were shared.
+8a57198ae30440a546f9ace6b97e213f559eb46a
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Mathlib revision
+0df444a360eaa60ab8c11dca51a86af692955474
+Module commands were run in dependency order, followed by lake build with its default target.
+63 completed-modules.txt
+Build completed successfully (8769 jobs).
+info: FlipThreshold.lean:39:0: 'ChenLin.PathThreshold.exact_liminf' depends on axioms: [propext, Classical.choice, Quot.sound]

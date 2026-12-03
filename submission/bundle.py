@@ -281,6 +281,11 @@ def verify(data, ordered, imports, targets, audits, mathlib, lean):
         for name in audits:
             if name not in reports:
                 raise ValueError(f"missing axiom report for {name}")
+        permitted_axioms = {"propext", "Classical.choice", "Quot.sound"}
+        for name, ax in reports.items():
+            unexpected = sorted(set(ax) - permitted_axioms)
+            if unexpected:
+                raise ValueError(f"unexpected axioms for {name}: {', '.join(unexpected)}")
         return {
             "verification": "local standalone Lean kernel check", "lean_exit_code": 0,
             "lean_version": version, "mathlib_commit": pin, "lean_toolchain": toolchain,
