@@ -116,6 +116,7 @@ the diagonal identity matrix. -/
 def kernelPower (K : Kernel V) (n : ℕ) (i j : V) :=
   powerVector (block K) (fun x => block K x j) n i
 
+omit [Nonempty V] in
 theorem kernelPower_apply (K : Kernel V) (n : ℕ) (v : V → ℝ) :
     applyK (kernelPower K n) v = powerVector (block K) v (n+1) := by
   induction n with
@@ -165,6 +166,7 @@ theorem apply_hs (L : Kernel V) (u : V → ℝ) : energy (applyK L u) ≤ hs L L
   change pair (L i) u * pair (L i) u ≤ _
   rw [←sq]; exact cauchy_sq _ _
 
+omit [Nonempty V] in
 private theorem power_eval (K : Kernel V) (n i : ℕ) (p : List ℝ) :
     powerVector (block K) (evalFrom K i p) n = evalFrom K (i+n) p := by
   induction n with
@@ -207,11 +209,47 @@ theorem compression_hs_bound {K : Kernel V} (hc : ∀i j,K i j+K j i=2)
   change hs (kernelPower K n+corr K (n+1)) (kernelPower K n+corr K (n+1)) ≤ _
   linarith only [h,hh]
 
+private theorem rms_bound_of_energy {v u : V → ℝ} {d : ℝ} (hd : 0≤d)
+    (h : energy v≤d*energy u) : rms v ≤ Real.sqrt d*rms u := by
+  have he : (Real.sqrt d*rms u)^2=d*energy u := by rw [mul_pow,rms_sq,Real.sq_sqrt hd]
+  have hsq : rms v^2 ≤ (Real.sqrt d*rms u)^2 := by rw [rms_sq,he]; exact h
+  exact le_of_sq_le_sq hsq (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+
+/-- Operator-norm variant, using the exact Frobenius norm of the finite-rank
+correction and the spectral radius for the bare skew power. -/
+theorem compression_op_bound {K : Kernel V} (hc : ∀i j,K i j+K j i=2)
+    (hq : 0<degreeVariance K) {β : ℝ} (hb : 0≤β) (hB : CenteredBound K β)
+    (n : ℕ) (v : V → ℝ) (hv : avg v=0) :
+    let q := degreeVariance K
+    let μ := moments K
+    energy (center (applyWord K (List.replicate (n+1) true) v)) ≤
+      (Real.sqrt (β^(n+1))+Real.sqrt (q^2*corrGram q μ n))^2*energy v := by
+  let X := powerVector (block K) v (n+1)
+  let C := corr K (n+1)
+  have hX := rms_bound_of_energy (pow_nonneg hb _) (power_energy hc hb hB (n+1) v hv)
+  have hC := rms_bound_of_energy (hs_square_nonneg C) (apply_hs C v)
+  have h := rms_linear 1 X (applyK C v)
+  simp only [one_mul,abs_one] at h
+  have hsum : rms (fun i => X i+applyK C v i) ≤ (Real.sqrt (β^(n+1))+Real.sqrt (hs C C))*rms v := by
+    calc
+      _ ≤ rms X+rms (applyK C v) := h
+      _ ≤ _ := add_le_add hX hC
+      _ = _ := by ring
+  have hs := pow_le_pow_left₀ (by exact Real.sqrt_nonneg _ : 0≤rms (fun i => X i+applyK C v i)) hsum 2
+  rw [rms_sq,mul_pow,rms_sq] at hs
+  dsimp only
+  rw [compression_identity hc _ _ hv,←correction_hs hc hq]
+  exact hs
+
+#print axioms compression_op_bound
 #print axioms compression_hs_bound
 #print axioms compression_identity
 #print axioms correction_hs
 end
 end ChenLin.GramCompression
+
+
+
 
 
 

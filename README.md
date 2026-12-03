@@ -1,10 +1,10 @@
 # The direction-flip threshold for tournament anti-Sidorenko paths
 
-This repository contains a research manuscript and reproduction materials for Hao Chen and Yupeng Lin's Problem 6.2. For an oriented path on $n$ edges, count one flip at each internal source or sink. Write $f(n)$ for the largest $m$ in $\{0,\ldots,n\}$ for which **every** orientation with fewer than $m$ flips has homomorphism density at most $2^{-n}$ in **every** finite nonempty tournament. The manuscript gives the candidate value
+For an oriented path on $n$ edges, count one flip at each internal source or sink. Write $f(n)$ for the largest $m$ in $\{0,\ldots,n\}$ for which **every** orientation with fewer than $m$ flips has homomorphism density at most $2^{-n}$ in **every** finite nonempty tournament. The Lean theorem `ChenLin.PathThreshold.exact_liminf` answers Hao Chen and Yupeng Lin's Problem 6.2:
 
 $$\liminf_{n\to\infty} f(n)/n = (1-4/\pi^2)/2.$$
 
-The manuscript derives bounds within a constant of the same linear function for all lengths. Lean proves the full upper bound on the displayed liminf for the original finite-tournament definition. The lower-bound manuscript uses rational certificates for its finite inequalities. Its translation into Lean is in progress.
+Both bounds in this equality have unconditional kernel proofs. The axiom audit prints only `propext`, `Classical.choice` and `Quot.sound`. The accompanying manuscript also derives a bounded-error estimate for individual lengths. [Exact theorem](FlipThreshold.lean) · [Definition of the threshold](PathThreshold.lean)
 
 [English manuscript](chen-lin-flip-threshold.pdf) · [TeX source](chen-lin-flip-threshold.tex) · [Chinese derivation and reproduction guide](README.zh.md)
 
@@ -31,13 +31,13 @@ lake exe cache get
 lake build
 ```
 
-`ChenLin.PathThreshold.liminf_upper` in [FlipThresholdUpper.lean](FlipThresholdUpper.lean) is the unconditional upper bound. Its proof passes from finite cyclic spectra to oriented words and then realizes strict violations in ordinary finite tournaments. The threshold and its quantifiers appear in [PathThreshold.lean](PathThreshold.lean). The lower-bound work includes the reduction to consistently directed segments, the regular-host case, centered recurrences, and bounds that propagate a finite set of estimates to all longer segments. [Segment reduction](SegmentLower.lean) · [Recurrence](PurePathRecurrence.lean) · [Long-segment bound](HighVarianceTail.lean)
+The upper bound passes from finite cyclic spectra to oriented words, then realizes strict violations in ordinary finite tournaments. The lower bound splits a word into consistently directed segments and controls their operators on each finite host. The regular case follows from contraction. For positive degree variance, centered moment recurrences propagate norm estimates to arbitrarily long segments. [Upper bound](FlipThresholdUpper.lean) · [Segment reduction](SegmentLower.lean) · [Recurrence](PurePathRecurrence.lean)
 
-The lower-bound development proves the required operator estimate for **every finite host and every consistently directed segment of length at least ten**. For degree variance at least $0.23$, it holds from length eight. The sharp weighted skew-kernel norm $2/\pi$, the transfer from path means to segment norms, and the continuous parameter ranges in the 39-row and five-box computations all have kernel proofs. [Assembly and remaining short cases](ThresholdAssembly.lean) · [Long-segment rows](LongBoxTable.lean) · [High-variance theorem](HighVarianceSegments.lean) · [Sharp norm and attribution](skew-kernel-audit.md)
+The 39-row and five-box estimates cover every length from ten onward, and lengths from eight onward at degree variance at least $0.23$. The sharp weighted skew-kernel norm is $2/\pi$. [Long-segment rows](LongBoxTable.lean) · [High-variance theorem](HighVarianceSegments.lean) · [Sharp norm and attribution](skew-kernel-audit.md)
 
-The kernel also checks segment lengths one, two and three in all hosts. The statement `FiniteEstimates` lists the remaining ranges for short lengths four to nine used by `answer_of_finite`. [Three-edge proof](TripleTransfer.lean) · [Low-variance one- and two-edge proof](ShortBlockFinite.lean) · [High-variance one- and two-edge proof](HighShortTransfer.lean)
+Lengths one through three have direct proofs. For the remaining short lengths four through nine, ten subdivision trees cover the continuous moment domains. Lean verifies all 1,230 leaves by exact integer arithmetic and transfers the resulting Gram bounds to the actual finite host. The final theorem combines these estimates with the long-segment and upper-bound proofs. [Three-edge proof](TripleTransfer.lean) · [Short-segment certificates](GramFinite.lean) · [Derivation of the certificate test](flip-finite-gram-verification.md) · [Assembly](ThresholdAssembly.lean)
 
-The upstream catalog proposal for this exact question is open for review. [Open Math Agents proposal #185716](https://github.com/lefttosolve2/open-math-agents/pull/185716)
+SRestia's upstream catalog proposal for this exact question is open for community review. An independent Lean statement draft defines flips directly on Boolean words. A separate theorem proves that its threshold agrees with the research definition at every finite length. [Problem proposal #185716](https://github.com/lefttosolve2/open-math-agents/pull/185716) · [Statement draft and proof bridge](submission/review/README.md)
 
 ## Attribution
 

@@ -1,6 +1,6 @@
 name = "chenLinThreshold"
 version = "0.1.0"
-defaultTargets = ["ThresholdAssembly", "GramMomentDomain"]
+defaultTargets = ["FlipThreshold"]
 
 [[require]]
 name = "mathlib"
@@ -141,3 +141,81 @@ name = "ThresholdAssembly"
 
 [[lean_lib]]
 name = "HighShortTransfer"
+
+[[lean_lib]]
+name = "DyadicBox"
+
+[[lean_lib]]
+name = "GramInterval"
+
+[[lean_lib]]
+name = "GramTraceTest"
+
+[[lean_lib]]
+name = "GramRate"
+
+[[lean_lib]]
+name = "GramCells"
+
+[[lean_lib]]
+name = "GramFiniteCore"
+
+[[lean_lib]]
+name = "GramDataHigh4"
+
+[[lean_lib]]
+name = "GramDataHigh5"
+
+[[lean_lib]]
+name = "GramDataHigh6"
+
+[[lean_lib]]
+name = "GramDataHigh7"
+
+[[lean_lib]]
+name = "GramDataLow4"
+
+[[lean_lib]]
+name = "GramDataLow5"
+
+[[lean_lib]]
+name = "GramDataLow6"
+
+[[lean_lib]]
+name = "GramDataLow7"
+
+[[lean_lib]]
+name = "GramDataLow8"
+
+[[lean_lib]]
+name = "GramDataLow9"
+
+[[lean_lib]]
+name = "GramFinite"
+
+[[lean_lib]]
+name = "FlipThreshold"
+
+[[lean_lib]]
+name = "GramDataLow9Part0"
+
+[[lean_lib]]
+name = "GramDataLow9Part1"
+
+[[lean_lib]]
+name = "GramDataLow9Part2"
+
+[[lean_lib]]
+name = "GramDataLow9Part3"
+
+[[lean_lib]]
+name = "GramDataLow9Part4"
+
+[[lean_lib]]
+name = "GramDataLow9Part5"
+
+[[lean_lib]]
+name = "GramDataLow9Part6"
+
+[[lean_lib]]
+name = "GramDataLow9Part7"

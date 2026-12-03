@@ -1,0 +1,7 @@
+# Proposed statement for Chen–Lin 6.2
+
+The community catalog proposal was opened by SRestia on December 3, 2026. The platform requires three eligible independent approvals and a minimum of 48 hours before merging a catalog proposal. A Lean statement then needs its own human review. This directory prepares both source files for those stages. [Proposal #185716](https://github.com/lefttosolve2/open-math-agents/pull/185716) · [Upstream procedure](https://lefttosolve.com/propose)
+
+The statement counts changes between adjacent Boolean edge directions and takes the supremum of valid integer budgets from zero to the path length. Its tournament density counts every homomorphism, allowing repeated vertex images. The manuscript development instead counts changes in a signed word and uses the maximum of a nonempty finite set. `ChenLin.StatementBridge.threshold_agrees` proves equality of the two thresholds for **each** length. The bridge uses only the type of the draft's `main`. The statement template contains the single proof placeholder prescribed by the upstream statement format. [Draft](statements/chen-lin-path-direction-flip-threshold.lean) · [Proof bridge](StatementBridge.lean)
+
+From the repository root, run `python -I submission/review/prepare.py` to regenerate the proposed proof file. The script constructs the self-contained solution, removes diagnostic print commands and documentation, and scopes numerical resource limits to their relevant declarations. [Generated solution](proofs/chen-lin-path-direction-flip-threshold.lean)

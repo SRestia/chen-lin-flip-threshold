@@ -28,7 +28,7 @@ theorem has_neg {X : Box} {x : ℝ} (hx : X.Has x) : (-X).Has (-x) := by
   change (↑(-X.hi):ℝ) ≤ -x ∧ -x ≤ ↑(-X.lo)
   simpa only [Rat.cast_neg,neg_le_neg_iff] using And.intro hx.2 hx.1
 
-private theorem corners {a b c d x y : ℝ} (hx : a≤x ∧ x≤b) (hy : c≤y ∧ y≤d) :
+theorem corners {a b c d x y : ℝ} (hx : a≤x ∧ x≤b) (hy : c≤y ∧ y≤d) :
     min (min (a*c) (a*d)) (min (b*c) (b*d)) ≤ x*y ∧
       x*y ≤ max (max (a*c) (a*d)) (max (b*c) (b*d)) := by
   have l (k : ℝ) : min (k*c) (k*d)≤k*y ∧ k*y ≤ max (k*c) (k*d) := by
@@ -107,5 +107,6 @@ theorem nonnegative {v : ℕ → ℝ} {I : ℕ → Box} (h : ∀ i,(I i).Has (v 
   | succ n ih => change real v (x*(x^n)) = _; rw [real_mul,ih,pow_succ'] 
 end Expr
 end ChenLin.RationalBox
+
 
 
