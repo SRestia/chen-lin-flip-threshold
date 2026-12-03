@@ -1,12 +1,14 @@
 # Chen–Lin 问题 6.2 · 证明与复核
 
+2026 年 12 月 3 日，Hao Chen 在公开仓库上传了问题 6.2 的 Lean 4 形式化证明和论文草稿。本项目独立重新发现了同一精确值，并独立完成了 Lean 4 形式化。[作者的公开提交](https://github.com/mathsch1997/Mathematics-proofs-leans/commit/1ecbe948292030678eedc4f56d781ca6c966455e)
+
 给一条有 \(n\) 条边的路径定向。相邻两条边在路径上的方向不同就算一次翻转。令 \(f(n)\) 是最大的整数 \(m\in[0,n]\)，使每一种少于 \(m\) 次翻转的定向在每个有限锦标赛中的同态密度都至多为 \(2^{-n}\)。本稿证明
 
 \[
  f(n)=\frac{1-4/\pi^2}{2}\,n+O(1).
 \]
 
-因此原文问题 6.2 所问的下极限为 \(0.297357632715\ldots\)，且极限存在。对每个 \(n\ge2\)，证明还将 \(f(n)\) 限制在至多两个相邻整数内。全部来源和量词见 [Chen–Lin 原文第 6 节](https://arxiv.org/html/2609.14655v1#S6)。先前有单独处理问题 6.1 极限存在性的[公开记录](https://www.trureturing.org/research/chen-lin-2026-question-6-1-flip-threshold-limit/)。
+因此原文问题 6.2 所问的下极限为 \(0.297357632715\ldots\)，且极限存在。对每个 \(n\ge2\)，证明还将 \(f(n)\) 限制在至多两个相邻整数内。全部来源和量词见 [Chen–Lin 原文第 6 节](https://arxiv.org/html/2609.14655v1#S6)。问题 6.1 所问的极限存在性已有两份证明。[trureturing 的形式化](https://www.trureturing.org/research/chen-lin-2026-question-6-1-flip-threshold-limit/) · [Ma 与 Zhang 的 Zenodo 笔记](https://doi.org/10.5281/zenodo.24485687)
 
 ## 阅读
 
@@ -29,6 +31,6 @@ python -I -S verify_flip_lower_independent.py
 
 第二条补验 \(2\le n\le99\) 的全部 98 个反例见证；\(n\ge100\) 的构造用正文中的统一误差界。第三条用有限维多项式递推直接计算上界的二阶系数。第四条独立实现了下界的高方差比较与全部 632 个小中方差区间的无限长尾阈值。有限 Gram 矩阵部分复核了推导并重跑原实现。
 
-上界中的任意有限方向词公式、奇偶窗口系数，以及正二阶系数推出足够小的非零实扰动均违反上界，已由 Lean 4.33.1 核验。在匹配的 Mathlib 工程执行 `lake env lean FlipWindowCoefficient.lean`。总定理的其余谱估计、循环宿主与有限锦标赛的连接见数学证明稿。[Lean 源码](FlipWindowCoefficient.lean) · [内核回执](flip-window-lean-audit.txt)
+上界中的任意有限方向词公式、奇偶窗口系数，以及正二阶系数推出足够小的非零实扰动均违反上界，已由 Lean 4.33.1 核验。在匹配的 Mathlib 工程执行 `lake env lean FlipWindowCoefficient.lean`。精确下极限的完整形式证明可由[独立单文件及内核回执](https://github.com/SRestia/chen-lin-flip-threshold/blob/main/submission/REBUILD.md)复建。[Lean 源码](FlipWindowCoefficient.lean) · [内核回执](flip-window-lean-audit.txt)
 
 这是用于外部审读的本地研究稿。清单中另有一道询问每一棵无向树是否都存在合适定向的猜想，其一般情形仍然开放。ZIP 内的 `SHA256SUMS.txt` 可核对每个归档文件的内容。

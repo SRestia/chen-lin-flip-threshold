@@ -1,5 +1,5 @@
 \documentclass[11pt]{article}
-\usepackage[a4paper,margin=26mm,top=24mm,bottom=25mm]{geometry}
+\usepackage[a4paper,margin=24mm,top=22mm,bottom=22mm]{geometry}
 \usepackage{amsmath,amssymb,booktabs,microtype}
 \usepackage[colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black]{hyperref}
 \newtheorem{theorem}{Theorem}
@@ -21,8 +21,9 @@
 \begin{abstract}
 Let \(f(n)\) be the largest integer \(m\in[0,n]\) such that every orientation of the
 \(n\)-edge path with fewer than \(m\) changes of direction is tournament
-anti-Sidorenko. We obtain \(f(n)=(1-4/\pi^2)n/2+O(1)\), which determines
-the lower limit asked for in Chen and Lin's Problem~6.2.
+anti-Sidorenko. On 3 December 2026, Hao Chen released the authors' Lean~4 proof and a
+paper draft. We independently recover the exact value, prove \(f(n)=(1-4/\pi^2)n/2+O(1)\), and provide a complete Lean~4
+formalization of the lower-limit equality in Problem~6.2.
 The lower bound compares every consistently directed block with a geometric
 rate depending only on the degree variance of the host. Two short block
 lengths determine the limiting constant. The remaining finite-dimensional
@@ -36,8 +37,10 @@ path \(D\) with \(n\) edges TAS if \(t(D,T)\le 2^{-n}\) for every finite
 tournament \(T\), where \(t\) counts homomorphisms divided by
 \(|V(T)|^{n+1}\). Chen and Lin prove a sufficient bound \(n\ge1665r+1454\)
 in terms of the number \(r\) of flips and ask for the exact lower limit of
-\(f(n)/n\) \cite{chenlin}. A separate argument gives the existence of this
-limit \cite{trure}. We determine its value directly.
+\(f(n)/n\) \cite{chenlin}. The trureturing project and Ma and Zhang previously proved
+convergence in Question~6.1 \cite{trure,mazhang}. On 3 December 2026, Hao Chen released the authors' Lean~4 proof and paper draft \cite{chenrelease}.
+Here we give an independent derivation and a complete Lean~4 proof of the
+lower-limit equality.
 
 \begin{theorem}\label{thm}
 Put \(a=4/\pi^2,\ \theta=(1-a)/2,\ P=1/\theta,\ c=1/(1+a)\).
@@ -356,13 +359,18 @@ upper-bound proof applies to arbitrary lengths. The certificates are
 computer-assisted rational inequalities; the present manuscript is a local
 research draft dated above.
 
+\small
 \begin{thebibliography}{9}
 \bibitem{chenlin} H. Chen and Y. Lin, \emph{Oriented Paths with Few Direction
 Flips Are Tournament Anti-Sidorenko}, arXiv:2609.14655v1 (2026),
 \href{https://arxiv.org/html/2609.14655v1#S6}{Section 6}.
+\bibitem{chenrelease} H. Chen, \href{https://github.com/mathsch1997/Mathematics-proofs-leans/commit/1ecbe948292030678eedc4f56d781ca6c966455e}{Lean~4 proof and paper draft on the sharp flip threshold}, GitHub, 3 December 2026.
 \bibitem{ssz} A. Sah, M. Sawhney and Y. Zhao, \emph{Paths of given length in
 tournaments}, \href{https://arxiv.org/abs/2012.00262}{arXiv:2012.00262}.
 \bibitem{trure} Trureturing, \emph{The strict direction-flip threshold has a
 limit}, \href{https://www.trureturing.org/research/chen-lin-2026-question-6-1-flip-threshold-limit/}{research record for Chen--Lin Question 6.1}.
+\bibitem{mazhang} H. Ma and W. Zhang, \emph{Convergence of Chen and Lin's
+direction-flip threshold}, Zenodo (23 November 2026),
+\href{https://doi.org/10.5281/zenodo.24485687}{doi:10.5281/zenodo.24485687}.
 \end{thebibliography}
 \end{document}

@@ -1,5 +1,7 @@
 # Chen–Lin 路径翻转临界的精确值
 
+2026 年 12 月 3 日，Hao Chen 在公开仓库上传了问题 6.2 的 Lean 4 形式化证明和论文草稿。本项目独立重新发现了同一精确值，并独立完成了 Lean 4 形式化。[作者的公开提交](https://github.com/mathsch1997/Mathematics-proofs-leans/commit/1ecbe948292030678eedc4f56d781ca6c966455e)
+
 设 $f(n)$ 是使得每条少于 $f(n)$ 次翻转的 $n$ 边定向路径均为锦标赛反 Sidorenko 的最大整数，翻转是内部源或汇。记
 
 $$ a=\frac4{\pi^2},\qquad P=\frac2{1-a},\qquad c=\frac1{1+a}.$$

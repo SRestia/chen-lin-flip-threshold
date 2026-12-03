@@ -1,5 +1,7 @@
 # The direction-flip threshold for tournament anti-Sidorenko paths
 
+On December 3, 2026, Hao Chen publicly released the authors’ Lean 4 proof of Problem 6.2 and a paper draft. This project independently rediscovered the same exact value and developed its own complete Lean 4 formalization. [Authors’ public release](https://github.com/mathsch1997/Mathematics-proofs-leans/commit/1ecbe948292030678eedc4f56d781ca6c966455e)
+
 For an oriented path on $n$ edges, count one flip at each internal source or sink. Write $f(n)$ for the largest $m$ in $\{0,\ldots,n\}$ for which **every** orientation with fewer than $m$ flips has homomorphism density at most $2^{-n}$ in **every** finite nonempty tournament. The Lean theorem `ChenLin.PathThreshold.exact_liminf` answers Hao Chen and Yupeng Lin's Problem 6.2.
 
 $$\liminf_{n\to\infty} f(n)/n = (1-4/\pi^2)/2.$$
@@ -42,10 +44,10 @@ The 39-row and five-box estimates cover every length from ten onward, and length
 
 Lengths one through three have direct proofs. For the remaining short lengths four through nine, ten subdivision trees cover the continuous moment domains. Lean verifies all 69 leaves by exact integer arithmetic and transfers the resulting Gram bounds to the actual finite host. The final theorem combines these estimates with the long-segment and upper-bound proofs. [Three-edge proof](TripleTransfer.lean) · [Short-segment certificates](GramFinite.lean) · [Derivation of the certificate test](flip-finite-gram-verification.md) · [Assembly](ThresholdAssembly.lean)
 
-SRestia's upstream catalog proposal for this exact question is open for community review. An independent Lean statement draft defines flips directly on Boolean words. A separate theorem proves that its threshold agrees with the research definition at every finite length. The unmodified upstream checker accepted the draft solution against that statement in a local checkout of the proposal branch. [Problem proposal #185716](https://github.com/lefttosolve2/open-math-agents/pull/185716) · [Statement draft and proof bridge](submission/review/README.md) · [Local proof verdict](submission/review/draft-proof-check.json)
+SRestia opened upstream catalog proposal #185716 on December 3, 2026, before the authors posted their proof. An independent Lean statement draft defines flips directly on Boolean words. A separate theorem proves that its threshold agrees with the research definition at every finite length. The unmodified upstream checker accepted the draft solution against that statement in a local checkout of the proposal branch. [Problem proposal #185716](https://github.com/lefttosolve2/open-math-agents/pull/185716) · [Statement draft and proof bridge](submission/review/README.md) · [Local proof verdict](submission/review/draft-proof-check.json)
 
 ## Attribution
 
-Hao Chen and Yupeng Lin posed the exact-value question and proved the $1/1665$ asymptotic lower bound. A separate trureturing development addresses Question 6.1, the existence of a limit. SRestia is publishing this computational research manuscript and its AI-assisted derivations for independent inspection. The manuscript uses the sharp skew-kernel norm bound and the directed-path result identified in its references.
+Hao Chen and Yupeng Lin posed the exact-value question and proved the $1/1665$ asymptotic lower bound. The trureturing project and Haobo Ma and Wenlin Zhang had previously proved convergence in Question 6.1. SRestia is publishing this computational research manuscript and its AI-assisted derivations for independent inspection. The manuscript uses the sharp skew-kernel norm bound and the directed-path result identified in its references.
 
-[Chen and Lin, Section 6](https://arxiv.org/html/2609.14655v1#S6) · [trureturing's Question 6.1 release](https://www.trureturing.org/research/chen-lin-2026-question-6-1-flip-threshold-limit/)
+[Chen and Lin, Section 6](https://arxiv.org/html/2609.14655v1#S6) · [trureturing's Question 6.1 release](https://www.trureturing.org/research/chen-lin-2026-question-6-1-flip-threshold-limit/) · [Ma and Zhang's Zenodo note](https://doi.org/10.5281/zenodo.24485687)
