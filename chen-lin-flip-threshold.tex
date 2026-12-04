@@ -15,14 +15,15 @@
 \pagestyle{empty}
 \title{\bfseries The exact direction-flip threshold\\for tournament anti-Sidorenko paths}
 \author{Research manuscript for independent verification}
-\date{3 December 2026}
+\date{3 December 2026 (revised 4 December 2026)}
 \begin{document}
 \maketitle\thispagestyle{empty}
 \begin{abstract}
 Let \(f(n)\) be the largest integer \(m\in[0,n]\) such that every orientation of the
 \(n\)-edge path with fewer than \(m\) changes of direction is tournament
-anti-Sidorenko. Chen and Lin had already determined the exact threshold when we
-independently derived it. We prove \(f(n)=(1-4/\pi^2)n/2+O(1)\), and provide a complete Lean~4
+anti-Sidorenko. Chen and Lin had already completed their Lean~4 proof when
+they solved Problem~6.2. Unaware of their work, we independently rediscovered
+the exact threshold. We prove \(f(n)=(1-4/\pi^2)n/2+O(1)\), and provide a complete Lean~4
 formalization of the lower-limit equality in Problem~6.2.
 The lower bound compares every consistently directed block with a geometric
 rate depending only on the degree variance of the host. Two short block
@@ -38,9 +39,11 @@ tournament \(T\), where \(t\) counts homomorphisms divided by
 \(|V(T)|^{n+1}\). Chen and Lin prove a sufficient bound \(n\ge1665r+1454\)
 in terms of the number \(r\) of flips and ask for the exact lower limit of
 \(f(n)/n\) \cite{chenlin}. The trureturing project and Ma and Zhang previously proved
-convergence in Question~6.1 \cite{trure,mazhang}. Chen and Lin had already obtained the exact value for Problem~6.2.
-Their result was still unpublished when this project independently derived the same
-threshold and wrote and checked its own Lean~4 proof of the lower-limit equality.
+convergence in Question~6.1 \cite{trure,mazhang}. Chen and Lin had already
+completed their Lean~4 proof when they obtained the exact value in Problem~6.2.
+Both their mathematical solution and its formalization predate this project.
+Unaware of either, we independently derived the same threshold and wrote and
+checked a separate Lean~4 proof of the lower-limit equality.
 On 3 December 2026, Hao Chen publicly released the authors' Lean~4 proof
 and paper draft \cite{chenrelease}.
 

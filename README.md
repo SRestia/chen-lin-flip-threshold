@@ -1,6 +1,6 @@
 # The direction-flip threshold for tournament anti-Sidorenko paths
 
-Hao Chen and Yupeng Lin obtained the exact threshold for Problem 6.2 before this project. Their result was still unpublished when the project independently derived the same value and wrote and checked its own complete Lean 4 proof. On December 3, 2026, Hao Chen publicly released the authors’ Lean 4 proof and paper draft. [Authors’ public release](https://github.com/mathsch1997/Mathematics-proofs-leans/commit/1ecbe948292030678eedc4f56d781ca6c966455e)
+Hao Chen and Yupeng Lin had already completed their Lean 4 proof when they solved Problem 6.2. Both the mathematical solution and its Lean formalization therefore predate this project. Unaware of either, we independently rediscovered the exact threshold and wrote and checked a separate Lean 4 proof. On December 3, 2026, Hao Chen publicly released the authors’ Lean 4 proof and paper draft. [Authors’ public release](https://github.com/mathsch1997/Mathematics-proofs-leans/commit/1ecbe948292030678eedc4f56d781ca6c966455e)
 
 For an oriented path on $n$ edges, count one flip at each internal source or sink. Write $f(n)$ for the largest $m$ in $\{0,\ldots,n\}$ for which **every** orientation with fewer than $m$ flips has homomorphism density at most $2^{-n}$ in **every** finite nonempty tournament. The Lean theorem `ChenLin.PathThreshold.exact_liminf` answers Hao Chen and Yupeng Lin's Problem 6.2.
 

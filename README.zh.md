@@ -1,6 +1,6 @@
 # Chen–Lin 问题 6.2 · 证明与复核
 
-Hao Chen 和 Yupeng Lin 先于本项目求出了问题 6.2 的精确值。本项目独立研究这道题时，作者的结果尚未公开。项目独立推导出同一数值，并自行编写和核验了完整的 Lean 4 证明。2026 年 12 月 3 日，Hao Chen 公开上传了作者自己的 Lean 4 证明和论文草稿。 [作者的公开提交](https://github.com/mathsch1997/Mathematics-proofs-leans/commit/1ecbe948292030678eedc4f56d781ca6c966455e)
+Hao Chen 和 Yupeng Lin 求出问题 6.2 的精确值时，就已经完成了自己的 Lean 4 证明。数学解答与 Lean 形式化均由两位原作者在先完成。本项目在不知道他们这两项工作的情况下独立得到同一结果，并自行编写和核验了另一份 Lean 4 证明。2026 年 12 月 3 日，Hao Chen 公开上传了作者自己的 Lean 4 证明和论文草稿。 [作者的公开提交](https://github.com/mathsch1997/Mathematics-proofs-leans/commit/1ecbe948292030678eedc4f56d781ca6c966455e)
 
 给一条有 \(n\) 条边的路径定向。相邻两条边在路径上的方向不同就算一次翻转。令 \(f(n)\) 是最大的整数 \(m\in[0,n]\)，使每一种少于 \(m\) 次翻转的定向在每个有限锦标赛中的同态密度都至多为 \(2^{-n}\)。本稿证明
 
